@@ -50,6 +50,9 @@ Kuralların ayrıntısı: `07-game-rules.md`
 | FR-GAME-11 | Gündüz fazında genel sohbet sağlanmalıdır. | C |
 | FR-GAME-12 | Anlatıcı oyunu duraklatabilmeli ve iptal edebilmelidir. | S |
 | FR-GAME-13 | Oyundaki tüm olaylar (`game_events`) kronolojik olarak kaydedilmelidir. | M |
+| FR-GAME-14 | Köy Delisi gündüz oylamasıyla elenirse oyun hemen bitmeli ve Köy Delisi tek başına kazanmalıdır. | M |
+| FR-GAME-15 | Haberci oyun boyunca bir kez, bir oyuncu seçip not yazabilmeli; not ertesi sabah yazarı gizli olarak Mizgin gazetesinde yayımlanmalıdır. | M |
+| FR-GAME-16 | Vampir Lordu Gözcü ve Sarhoş Köylü sorgularında "Köy" takımında görünmelidir. | M |
 
 ## 4. Oyun Sonu ve Ödüller (REWARD)
 

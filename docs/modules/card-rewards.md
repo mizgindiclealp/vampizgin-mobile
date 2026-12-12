@@ -36,11 +36,13 @@ Vampizgin'i klasik Vampir Köylü'den ayıran modül: oyun sonu sonuçları, MVP
 ```dart
 class GameSummary { winnerTeam; players: List<PlayerSummary>; mvpIds; }
 class PlayerSummary { uid; gameRoleId; team; survived; receivedVotesTotal;
-                      doctorSaves; seerFoundVampire; hunterShotVampire; }
+                      doctorSaves; seerFoundVampire; hunterShotVampire;
+                      jesterVotedOut; heraldTargetWasVampire; lordInspectedBySeer; }
 
 RewardResult calculate(GameSummary g, List<CardDef> activeCards, Random rng);
 ```
 - `awardRule` → koşul fonksiyonu eşlemesi (`07-game-rules.md` §7).
+- Köy Delisi kazandığında yalnızca Köy Delisi "kazanan" sayılır; diğer herkes kaybeden istatistiği alır.
 - XP: §6 tablosu. Seviye: `floor(sqrt(xp/50))+1`. Unvan: §8.
 - Başarımlar: güncel istatistik + yeni kartlar sonrası koşul kontrolü; `set_complete` için kullanıcının sahip olduğu kart kimlikleri ödül hesaplanmadan önce okunur.
 
@@ -49,7 +51,7 @@ RewardResult calculate(GameSummary g, List<CardDef> activeCards, Random rng);
 2. Tasarımcı rolüyle S30 ekranından kart dokümanı oluşturulur, `imageAsset` listeden seçilir.
 3. Asset uygulamada yoksa (eski sürüm) kart nadirlik rengiyle bir yer tutucu çerçeve ve adıyla gösterilir.
 
-İlk set **"Köyün İlk Gecesi"** – 10 kart (`07-game-rules.md` §7 tablosu).
+İlk set **"Köyün İlk Gecesi"** – 13 kart (`07-game-rules.md` §7 tablosu).
 
 ## 6. Yetkilendirme
 - Kart kataloğunu okuma: `card.read` (spectator dâhil herkes).
@@ -72,3 +74,6 @@ RewardResult calculate(GameSummary g, List<CardDef> activeCards, Random rng);
 | T-CR-06 | Setin son kartı kazanıldı | `set_complete` başarımı + bildirim |
 | T-CR-07 | XP 450 | level 4, "Meraklı Komşu" |
 | T-CR-08 | Oyuncu kendi `user_cards`'ına kart yazmaya çalışır | `permission-denied` |
+| T-CR-09 | Köy Delisi oylamayla elendi | `jester_win` + `participation`, +50 XP; diğerleri `win_as_*` almaz |
+| T-CR-10 | Habercinin hedefi vampir | `herald_hit` |
+| T-CR-11 | Vampir Lordu sorgulandı, vampirler kazandı | `lord_fooled_seer` + `win_as_vampire` |

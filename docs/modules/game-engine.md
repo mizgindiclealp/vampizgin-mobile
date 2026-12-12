@@ -3,7 +3,7 @@
 ## 1. Amaç ve Kapsam
 Rol dağıtımından oyun sonuna kadar tüm oyun akışı: rol gösterimi, gece aksiyonları, gece çözümleme, Mizgin duyuruları, gündüz, oylama, kazanma kontrolü. Kuralların tek kaynağı **`07-game-rules.md`**dir.
 
-**Gereksinimler:** FR-GAME-01 … FR-GAME-13
+**Gereksinimler:** FR-GAME-01 … FR-GAME-16
 
 ## 2. İki Katman
 | Katman | Konum | Sorumluluk |
@@ -31,14 +31,17 @@ class VoteResolver {
 }
 
 class WinChecker {
-  /// FR-GAME-09
-  Team? check(List<String> aliveIds, Map<String, Team> teams);
+  /// FR-GAME-09, FR-GAME-14. 07-game-rules §5 sırasıyla. jesterVotedOut önce kontrol edilir.
+  Winner? check(List<String> aliveIds, Map<String, Team> teams, {String? votedOutId});
 }
+// Winner: village | vampire | jester
 
 class MizginNarrator {
   /// FR-GAME-05. Şablon seçer, {isim} yerleştirir.
   String morningText(NightResult r, Map<String, String> names, Random rng);
   String voteText(VoteResult r, Map<String, String> names, Random rng);
+  /// FR-GAME-15. "Okur İhbarı" kutusu.
+  String heraldText(String note, String targetName);
 }
 
 class RewardCalculator { ... } // bkz. card-rewards.md
@@ -49,7 +52,7 @@ class RewardCalculator { ... } // bkz. card-rewards.md
 |----|-------|----------------|
 | S09 | Rol Gösterimi | `watchSecret(gameId, myUid)`, `game_roles`; "Gördüm" → `players/{me}.hasSeenRole = true` |
 | S10 | Gece | `watchGame`, `watchPlayers`, `watchSecret`; aksiyon → `night_actions/{day}_{me}`; vampir sohbeti `messages` (channel: vampire) |
-| S11 | Mizgin Sabahı | `watchEvents` (son `mizgin` olayı); Avcı ise hedef seçimi → `night_actions` (`hunter_shot`) |
+| S11 | Mizgin Sabahı | `watchEvents` (son `mizgin` ve varsa `herald_note` olayı); Avcı ise hedef seçimi → `night_actions` (`hunter_shot`) |
 | S12 | Gündüz & Oylama | `watchGame` (faz, `phaseEndsAt`), `watchPlayers`; oy → `votes/{day}_{me}` |
 | S13 | Anlatıcı Paneli | Tüm `secrets`, `night_actions`, `votes` dinlenir; faz butonları |
 | S26 | Nasıl Oynanır | Statik içerik + aktif `game_roles` listesi |
@@ -102,3 +105,14 @@ Anlatıcı panelinde her çözüm butonu önce **önizleme** gösterir ("Ayşe �
 | T-GE-12 | Avcı oylamayla elenir ve vampiri vurur | İki ölüm, kazanma kontrolü sonra |
 | T-GE-13 | Mezar Kazıcı, ölü yokken | Aksiyon atlanır |
 | T-GE-14 | Mizgin metni | `{isim}` doğru yerleştirilir, boş şablon kalmaz |
+| T-GE-15 | Köy Delisi oylamayla elenir | Oyun biter, kazanan `jester` |
+| T-GE-16 | Köy Delisi ve oyuncu X oylamada eşit | Kimse elenmez, oyun devam eder |
+| T-GE-17 | Son vampir elenir, Köy Delisi hayatta | Köy kazanır |
+| T-GE-18 | Vampirler Köy Delisini ısırır | Köy Delisi ölür, oyun devam eder |
+| T-GE-19 | 2 vampir, 1 köylü + 1 Köy Delisi hayatta | Vampirler kazanır (2 ≥ 2) |
+| T-GE-20 | Gözcü Vampir Lordunu sorgular | Sonuç `village`; secrets.wasInspectedBySeer = true |
+| T-GE-21 | Mezar Kazıcı ölü Vampir Lordunu kazar | Gerçek rol: Vampir Lordu |
+| T-GE-22 | Haberci not yazar | Sabah `herald_note` olayı; yazar bilgisi olayda yok; hakkı 0 |
+| T-GE-23 | Haberci hakkı bitmişken tekrar yazar | Aksiyon reddedilir |
+| T-GE-24 | Haberci not yazdığı gece ısırılır | Not yine yayımlanır |
+| T-GE-25 | 10 oyuncu, Vampir Lordu seçili | Vampir sayısı 2, biri Vampir Lordu |

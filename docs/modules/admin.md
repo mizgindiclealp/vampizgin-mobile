@@ -51,7 +51,7 @@ Ana kabukta **Drawer** içinde "Yönetim" bölümü; kullanıcının yetkisi ola
 - Aynı ekranın "Setler" sekmesi: set CRUD (`card_set.manage`).
 
 ### S31 – Karakter Rolü Yönetimi
-- Liste + form: ad, takım, gece aksiyonu (mevcut tiplerden), görünen rol, oy ağırlığı (1–3), herkese açık mı, min. oyuncu, açıklama, görsel.
+- Liste + form: ad, takım (`village`/`vampire`/`neutral`), sorguda görünen takım, kazanma koşulu (`team`/`voted_out`), gece aksiyonu (mevcut tiplerden), kullanım hakkı, görünen rol, oy ağırlığı (1–3), herkese açık mı, min. oyuncu, açıklama, görsel.
 - Uyarı: "Yeni bir gece aksiyonu tipi eklemek uygulama güncellemesi gerektirir."
 - Temel roller (vampire, villager) pasifleştirilemez.
 

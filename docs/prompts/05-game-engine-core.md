@@ -15,13 +15,14 @@ Sen deneyimli bir Dart geliştiricisi ve test odaklı yazılım geliştirme (TDD
 
 # GÖREV
 lib/game_engine/ altında 07-game-rules.md kurallarını uygulayan SAF DART motoru yaz.
-1. ÖNCE test/game_engine/ altına modules/game-engine.md §9'daki T-GE-01 … T-GE-14 ve
-   modules/card-rewards.md §8'deki T-CR-01 … T-CR-07 testlerini yaz.
+1. ÖNCE test/game_engine/ altına modules/game-engine.md §9'daki T-GE-01 … T-GE-25 ve
+   modules/card-rewards.md §8'deki T-CR-01 … T-CR-07, T-CR-09 … T-CR-11 testlerini yaz.
 2. SONRA testleri geçirecek implementasyonu yaz:
    - engine_models.dart (GameSettings, GameRoleDef, AssignedRole, GameState, NightAction, Vote,
      SecretState, NightResult, VoteResult, PrivateResult, GameSummary, PlayerSummary, RewardResult)
    - role_distributor.dart, night_resolver.dart, vote_resolver.dart, win_checker.dart,
-     mizgin_narrator.dart (07 §4.4 şablonları + en az 5 ölüm, 3 kurtuluş, 3 oylama şablonu),
+     mizgin_narrator.dart (07 §4.4 şablonları + en az 5 ölüm, 3 kurtuluş, 3 oylama şablonu,
+     Okur İhbarı kutusu, Köy Delisi zafer metni),
      reward_calculator.dart, level_calculator.dart
 3. Tüm rastgelelik dışarıdan verilen Random ile (test edilebilirlik).
 4. Her public metodun üstüne ilgili kural bölümü ve gereksinim kimliği: // 07 §4.3, FR-GAME-04

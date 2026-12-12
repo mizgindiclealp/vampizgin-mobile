@@ -28,7 +28,7 @@ Uygulama:
 | 2 | **Kart Albümü** | Kartlar setler hâlinde toplanır; bir seti tamamlayan oyuncu başarım ve unvan kazanır. |
 | 3 | **MVP Oylaması** | Oyun bitince oyuncular "en iyi blöf yapan" oyuncuyu oylar; kazanan özel bir kart alır. |
 | 4 | **Mizgin Haberleri** | Sabah duyuruları kuru bir bildirim değil, köy gazetesi tarzında hikâyeleştirilmiş metinlerdir. |
-| 5 | **Özgün Roller** | Klasik rollerin yanında *Sarhoş Köylü* ve *Mezar Kazıcı* gibi Vampizgin'e özgü roller. |
+| 5 | **Özgün Roller** | Klasik rollerin yanında Vampizgin'e özgü 6 rol: *Sarhoş Köylü*, *Mezar Kazıcı*, *Muhtar*, *Haberci* (Mizgin gazetesine anonim ihbar yazar), *Vampir Lordu* (Gözcüye köylü görünür) ve tek başına kazanmaya çalışan *Köy Delisi*. |
 | 6 | **Seviye ve Unvanlar** | Oyuncular XP kazanır, seviye atlar, "Acemi Köylü" → "Gece Avcısı" gibi unvanlar alır. |
 
 ## 4. Hedef Kullanıcılar

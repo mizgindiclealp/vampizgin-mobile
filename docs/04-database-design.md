@@ -121,8 +121,11 @@ Oyundaki karakter rolleri. Kimlik = anahtar (`vampire`, `doctor`...).
 |------|-----|----------|
 | key | string | `vampire` |
 | name | string | "Vampir" |
-| team | string | `village` \| `vampire` |
-| nightAction | string? | `bite` \| `protect` \| `inspect` \| `dig` \| null |
+| team | string | `village` \| `vampire` \| `neutral` |
+| appearsAsTeam | string | Gözcü sorgusunda görünen takım (Vampir Lordu ve Köy Delisi için `village`; diğerlerinde `team` ile aynı) |
+| winCondition | string | `team` (takımıyla kazanır) \| `voted_out` (Köy Delisi) |
+| nightAction | string? | `bite` \| `protect` \| `inspect` \| `dig` \| `herald_note` \| null |
+| actionUses | number? | Oyun boyunca kullanım hakkı (Haberci: 1, sınırsız: null) |
 | displayAsRoleId | string? | Oyuncuya farklı görünmesi gerekiyorsa (Sarhoş Köylü → `seer`) |
 | voteWeight | number | Varsayılan 1, Muhtar 2 |
 | isPublic | bool | Kimliği herkese açık mı (Muhtar) |
@@ -171,7 +174,7 @@ Oyundaki karakter rolleri. Kimlik = anahtar (`vampire`, `doctor`...).
 | playerIds | array\<string\> | Katılımcılar (kural kontrolleri için) |
 | aliveIds | array\<string\> | Canlı oyuncular |
 | roleCounts | map | `{ vampire: 2, doctor: 1, villager: 5 }` (herkese açık) |
-| winnerTeam | string? | `village` \| `vampire` |
+| winnerTeam | string? | `village` \| `vampire` \| `jester` |
 | mvpIds | array\<string\> | |
 | rewardsDistributed | bool | Ödüller yazıldı mı (tekrar deneme için) |
 | seasonId | string | → seasons |
@@ -204,6 +207,8 @@ Yalnızca **sahibi** ve **anlatıcı** okuyabilir.
 | privateResults | array\<map\> | `{ day, type: 'inspect'\|'dig', targetId, result }` |
 | doctorLastProtectedId | string? | |
 | doctorSelfProtectUsed | bool | |
+| actionUsesLeft | number? | Kalan kullanım hakkı (Haberci) |
+| wasInspectedBySeer | bool | Vampir Lordu kartı için |
 
 ### 4.10 `games/{gameId}/night_actions/{actionId}`
 Kimlik = `{dayNumber}_{uid}` (her oyuncu her gece 1 aksiyon).
@@ -212,8 +217,9 @@ Kimlik = `{dayNumber}_{uid}` (her oyuncu her gece 1 aksiyon).
 |------|-----|----------|
 | dayNumber | number | |
 | actorId | string | |
-| actionType | string | `bite` \| `protect` \| `inspect` \| `dig` \| `hunter_shot` |
+| actionType | string | `bite` \| `protect` \| `inspect` \| `dig` \| `hunter_shot` \| `herald_note` |
 | targetId | string | |
+| text | string? | Yalnızca `herald_note` için, maks. 200 karakter |
 | createdAt | timestamp | |
 
 ### 4.11 `games/{gameId}/votes/{voteId}`
@@ -234,7 +240,7 @@ Oyun günlüğü ve Mizgin duyuruları. Herkes okuyabilir, yalnızca anlatıcı 
 |------|-----|----------|
 | dayNumber | number | |
 | phase | string | |
-| type | string | `game_started` \| `mizgin` \| `death` \| `saved` \| `vote_result` \| `hunter_shot` \| `game_over` |
+| type | string | `game_started` \| `mizgin` \| `herald_note` \| `death` \| `saved` \| `vote_result` \| `hunter_shot` \| `game_over` |
 | text | string | Hikâyeleştirilmiş metin |
 | data | map | `{ victimId, votes: {uid: count} ... }` |
 | createdAt | timestamp | |
@@ -407,8 +413,8 @@ Yalnızca eklenebilir (append-only) denetim kaydı.
 
 Uygulama ilk kurulumda `tool/seed.dart` (veya admin ekranındaki "Başlangıç verisini yükle" butonu) ile şunları oluşturur:
 - 5 rol + yetki listesi (`06-authentication-authorization.md` matrisi)
-- 8 karakter rolü (`07-game-rules.md` Bölüm 3)
-- 1 kart seti "Köyün İlk Gecesi" + 10 kart (`07-game-rules.md` Bölüm 7)
+- 11 karakter rolü (`07-game-rules.md` Bölüm 3)
+- 1 kart seti "Köyün İlk Gecesi" + 13 kart (`07-game-rules.md` Bölüm 7)
 - 6 başarım (`first_game`, `first_win`, `ten_games`, `vampire_master` (5 vampir galibiyeti), `mvp_3`, `set_complete_first_night`)
 - 1 aktif sezon
 

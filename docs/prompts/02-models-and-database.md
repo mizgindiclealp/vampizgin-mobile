@@ -27,8 +27,8 @@ Sen deneyimli bir Flutter + Firebase geliştiricisisin. Vampizgin projesinde PDD
    İSKELETİ (metot imzaları modül dokümanlarından; gövdeler `throw UnimplementedError()`).
 4. lib/core/errors/app_exception.dart: FirebaseException → AppException dönüşümü, Türkçe mesajlar.
 5. tool/seed_data.dart + admin tarafından çağrılacak SeedService:
-   04-database-design §6'daki seed verisi (5 rol + yetkiler, 17 permission, 8 game_role,
-   1 set + 10 kart, 6 başarım, 1 aktif sezon). Değerler 06 ve 07 dokümanlarındaki tablolarla aynı.
+   04-database-design §6'daki seed verisi (5 rol + yetkiler, 17 permission, 11 game_role,
+   1 set + 13 kart, 6 başarım, 1 aktif sezon). Değerler 06 ve 07 dokümanlarındaki tablolarla aynı.
 
 # KISITLAR
 - Dokümanda olmayan alan ekleme. Eksik gördüğün alanı ÇIKTI sonunda öner.

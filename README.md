@@ -11,7 +11,7 @@ Proje, Mobil Yazılım Geliştirme dersi kapsamında **PDD (Prompt Driven Develo
 - 📖 **Kart albümü** ve set tamamlama
 - 🗳️ **MVP oylaması**
 - 📜 **Mizgin haberleri:** hikâyeleştirilmiş sabah duyuruları
-- 🍷 **Özgün roller:** Sarhoş Köylü, Mezar Kazıcı, Muhtar
+- 🍷 **Özgün roller:** Sarhoş Köylü, Mezar Kazıcı, Muhtar, Haberci, Vampir Lordu, Köy Delisi
 - 🏆 **Seviye, unvan, sezon ve liderlik tablosu**
 
 ## 🧱 Teknolojiler

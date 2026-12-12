@@ -34,4 +34,11 @@
 - **Doküman güncellemesi:** —
 - **Commit:** `docs: PDD dokümanlarının ilk sürümü`
 
-<!-- Sonraki kayıt P-003: prompts/01-project-setup.md -->
+### P-003 · 2026-12-12 · (dokümantasyon – yeni roller)
+- **Araç / model:** Claude
+- **Amaç:** Üç yeni karakter rolünün eklenmesi: **Köy Delisi** (tarafsız, oylamayla elenirse tek başına kazanır), **Haberci** (bir kez Mizgin gazetesine anonim ihbar yazar), **Vampir Lordu** (Gözcüye köylü görünür).
+- **Değişen dosyalar:** `07-game-rules.md` (roller, dağılım, gece çözümleme, kazanma sırası, 3 yeni kart, kenar durumları), `04-database-design.md` (`neutral` takımı, `appearsAsTeam`, `winCondition`, `actionUses`, `herald_note`, `text`), `02-functional-requirements.md` (FR-GAME-14…16), `modules/game-engine.md` (T-GE-15…25), `modules/card-rewards.md` (T-CR-09…11), `modules/admin.md`, `prompts/02`, `prompts/05`, `prompts/07`, `firestore.rules`, `01-project-overview.md`, `README.md`.
+- **Karar:** "Kanlı Ay" şans kartı (%3) olduğu gibi kalacak.
+- **Commit:** `docs: Köy Delisi, Haberci ve Vampir Lordu rolleri eklendi`
+
+<!-- Sonraki kayıt P-004: prompts/01-project-setup.md -->

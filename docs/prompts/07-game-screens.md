@@ -21,6 +21,8 @@ Sen deneyimli bir Flutter + Firebase geliştiricisisin. Vampizgin projesinde PDD
    - GameScreen: phase'e göre S10 Gece / S11 Mizgin Sabahı / S12 Gündüz-Oylama alt görünümleri,
      phaseEndsAt'e göre geri sayım, ölü oyuncu izleyici modu, sohbet sekmeleri (kanala göre).
    - S13 Anlatıcı Paneli (önizleme + onay ile faz butonları).
+   - Haberci için gece ekranında hedef seçimi + not alanı (maks. 200 karakter, kalan hak göstergesi).
+   - Köy Delisi kazandığında özel zafer ekranı ("🃏 Son gülen deli oldu!").
    - S26 Nasıl Oynanır.
 3. Oyundan çıkış onayı (PopScope), bağlantı kopması şeridi.
 4. Kazanan belirlenince phase=mvp_voting'e geç (ödül akışı Prompt 08'de).
