@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "748098228819",
+    "project_id": "vampizgin",
+    "storage_bucket": "vampizgin.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:748098228819:android:afd80c85d9407504e86ca6",
+        "android_client_info": {
+          "package_name": "com.mizgin.vampizgin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCISmdegx8m6kAlpbEGbpLIpCsv0oESymU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

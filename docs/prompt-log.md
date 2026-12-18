@@ -41,4 +41,17 @@
 - **Karar:** "Kanlı Ay" şans kartı (%3) olduğu gibi kalacak.
 - **Commit:** `docs: Köy Delisi, Haberci ve Vampir Lordu rolleri eklendi`
 
-<!-- Sonraki kayıt P-004: prompts/01-project-setup.md -->
+### P-004 · 2026-12-18 · (ortam kurulumu)
+- **Araç / model:** Claude
+- **Amaç:** Geliştirme ortamının kurulması ve Firebase bağlantısının doğrulanması.
+- **Yapılanlar:**
+  - `flutter create --org com.mizgin --project-name vampizgin --platforms android,ios .`
+  - Kullanıcı adındaki "İ" karakteri nedeniyle emülatör açılmıyordu → Android SDK `C:\Android\Sdk`, AVD `C:\Android\avd`, `PUB_CACHE=C:\pub-cache`, `GRADLE_USER_HOME=C:\gradle-home` olarak taşındı.
+  - NDK 28.2.13676358 Android Studio SDK Manager ile kuruldu.
+  - Firebase projesi `vampizgin` oluşturuldu; Authentication (E-posta/Şifre) ve Firestore (eur3, production mode) açıldı.
+  - `flutterfire configure` yeni projeyi listeleyemediği için uygulamalar `firebase apps:create` ile kaydedildi, `lib/firebase_options.dart` `firebase apps:sdkconfig` çıktısından elle yazıldı.
+  - `lib/main.dart` geçici bağlantı testi: Firestore sunucusuna ulaşıldı (permission-denied = beklenen).
+- **Doküman güncellemesi:** —
+- **Commit:** `chore: Flutter projesi oluşturuldu ve Firebase bağlantısı kuruldu`
+
+<!-- Sonraki kayıt P-005: prompts/01-project-setup.md -->
