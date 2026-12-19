@@ -178,8 +178,9 @@ service cloud.firestore {
 
       // Gece aksiyonu: canlı oyuncu, kendi adına, gece fazında (AZ-04, AZ-05)
       match /night_actions/{actionId} {
+        // Kendi aksiyonu: doküman henüz yokken de okunabilsin diye kimlikten ({gün}_{uid}) kontrol edilir
         allow read: if isNarrator(gameId)
-          || (signedIn() && resource.data.actorId == uid());
+          || (signedIn() && actionId.matches('[0-9]+_' + uid()));
         allow create, update: if (isAlive(gameId) && request.resource.data.actorId == uid()
             || isBotDriver(gameId, request.resource.data.actorId))
           && (phaseIs(gameId, 'night') || phaseIs(gameId, 'morning')) // morning: Avcı atışı
@@ -191,7 +192,7 @@ service cloud.firestore {
 
       match /votes/{voteId} {
         allow read: if isNarrator(gameId)
-          || (signedIn() && resource.data.voterId == uid());
+          || (signedIn() && voteId.matches('[0-9]+_' + uid()));
         allow create, update: if (isAlive(gameId) && request.resource.data.voterId == uid()
             || isBotDriver(gameId, request.resource.data.voterId))
           && phaseIs(gameId, 'voting')

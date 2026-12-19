@@ -77,6 +77,14 @@ class RewardCalculator { ... } // bkz. card-rewards.md
 
 Anlatıcı panelinde her çözüm butonu önce **önizleme** gösterir ("Ayşe ölecek, Doktor Ali'yi korudu"), anlatıcı onaylayınca yazar.
 
+### 4.1 Uygulama notları (P-011)
+- Faz geçişleri `lib/repositories/narrator_repository.dart` içinde; her biri tek batch. Gece/oylama çözümü **önizleme → onay** akışıyla yapılır (`previewNight` / `commitNight`, `previewVotes` / `commitVotes`).
+- Oylama çözüldükten sonra faz `voting` kalır; "çözüldü" bilgisi o günün `vote_result` olayından anlaşılır. Anlatıcı "Yeni Geceyi Başlat" ile `dayNumber+1` gecesine geçer.
+- **Avcı:** Ölü oyuncu uygulamadan hamle yapamadığı için (kurallar ölülerin yazmasına izin vermez), Avcı hedefini sesli söyler ve anlatıcı panelden uygular (`applyHunterShot`). Avcı atışı yapılmadan sonraki faza geçilemez.
+- Ödüller için gerekli özet veriler olaylara yazılır: `mizgin.data` (victimId, savedId, doctorIds, seerHits), `herald_note.data.targetIsVampire`, `hunter_shot.data.targetIsVampire`; `secrets.wasInspectedBySeer`, `players.receivedVotesTotal`.
+- Kazanan belli olunca faz `mvp_voting` olur, tüm roller `players.revealedRoleId` ile açıklanır (MVP ve ödüller: prompts/08).
+- Test botları için anlatıcı panelinde "Botlar gece hamlesini yapsın / oy versin" (yalnız admin).
+
 ## 5. Zamanlayıcılar
 - `phaseEndsAt = serverTimestamp + süre`. İstemci `phaseEndsAt - now` ile sayaç gösterir.
 - Süre dolunca istemci giriş kontrollerini kilitler; faz geçişi yine anlatıcının butonuyla olur (otomatik ilerleme: oda ayarı `autoAdvance`, opsiyonel, C önceliği).

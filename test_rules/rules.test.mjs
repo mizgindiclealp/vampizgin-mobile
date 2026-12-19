@@ -94,6 +94,13 @@ describe('Yetkilendirme senaryoları (docs/06 §6)', () => {
       { dayNumber: 1, actorId: 'p4', actionType: 'herald_note', targetId: 'p1', text: 'Değirmende gördüm!' }));
   });
 
+  test('AZ-04b oyuncu kendi (henüz olmayan) oyunu okuyabilir, başkasınınkini okuyamaz', async () => {
+    await assertSucceeds(getDoc(doc(as('p2'), 'games/g1/votes', '1_p2')));
+    await assertFails(getDoc(doc(as('p2'), 'games/g1/votes', '1_p1')));
+    await assertSucceeds(getDoc(doc(as('p1'), 'games/g1/night_actions', '1_p1')));
+    await assertFails(getDoc(doc(as('p1'), 'games/g1/night_actions', '1_p2')));
+  });
+
   test('AZ-06 köylü vampir kanalını okuyamaz', async () => {
     await assertFails(getDoc(doc(as('p2'), 'games/g1/messages', 'm1')));
     await assertSucceeds(getDoc(doc(as('p1'), 'games/g1/messages', 'm1')));

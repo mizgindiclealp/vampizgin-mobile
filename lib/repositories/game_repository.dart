@@ -1,4 +1,4 @@
-// Kısmen uygulandı: startGame, watchGame (prompts/06-room-lobby.md). Kalanlar: prompts/07, 08
+// Uygulandı: prompts/06 (startGame), prompts/07 (izleme, hamleler). Kalan: distributeRewards, submitMvpVote → prompts/08
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -43,6 +43,12 @@ abstract interface class GameRepository {
 
   /// FR-GAME-01
   Future<void> markRoleSeen(String gameId, String uid);
+
+  /// Oyuncunun bu geceki kendi aksiyonu (kurallar gereği yalnız kendi dokümanını okuyabilir)
+  Stream<NightAction?> watchMyNightAction(String gameId, int dayNumber, String uid);
+
+  /// Oyuncunun bu turdaki kendi oyu
+  Stream<Vote?> watchMyVote(String gameId, int dayNumber, String uid);
 
   /// FR-GAME-03
   Future<void> submitNightAction(String gameId, NightAction action);
@@ -146,40 +152,89 @@ class FirestoreGameRepository implements GameRepository {
       fs.games.doc(gameId).snapshots().map((d) => d.exists ? Game.fromDoc(d) : null);
 
   @override
-  Stream<List<GamePlayer>> watchPlayers(String gameId) => throw UnimplementedError('FR-GAME-08');
+  Stream<List<GamePlayer>> watchPlayers(String gameId) => fs
+      .gamePlayers(gameId)
+      .snapshots()
+      .map((q) => q.docs.map(GamePlayer.fromDoc).toList());
 
   @override
-  Stream<GameSecret?> watchSecret(String gameId, String uid) => throw UnimplementedError('FR-GAME-01');
+  Stream<GameSecret?> watchSecret(String gameId, String uid) => fs
+      .gameSecrets(gameId)
+      .doc(uid)
+      .snapshots()
+      .map((d) => d.exists ? GameSecret.fromDoc(d) : null);
 
   @override
-  Stream<List<GameSecret>> watchAllSecrets(String gameId) => throw UnimplementedError('FR-GAME-04');
+  Stream<List<GameSecret>> watchAllSecrets(String gameId) => fs
+      .gameSecrets(gameId)
+      .snapshots()
+      .map((q) => q.docs.map(GameSecret.fromDoc).toList());
 
   @override
-  Stream<List<GameEvent>> watchEvents(String gameId) => throw UnimplementedError('FR-GAME-13');
+  Stream<List<GameEvent>> watchEvents(String gameId) => fs
+      .gameEvents(gameId)
+      .orderBy('createdAt')
+      .snapshots()
+      .map((q) => q.docs.map(GameEvent.fromDoc).toList());
 
   @override
-  Stream<List<ChatMessage>> watchMessages(String gameId, ChatChannel channel) => throw UnimplementedError('FR-GAME-10');
+  Stream<List<ChatMessage>> watchMessages(String gameId, ChatChannel channel) => fs
+      .chatMessages(gameId)
+      .where('channel', isEqualTo: channel.value)
+      .orderBy('createdAt')
+      .limitToLast(100)
+      .snapshots()
+      .map((q) => q.docs.map(ChatMessage.fromDoc).toList());
 
   @override
-  Stream<List<NightAction>> watchNightActions(String gameId, int dayNumber) => throw UnimplementedError('FR-GAME-04');
+  Stream<List<NightAction>> watchNightActions(String gameId, int dayNumber) => fs
+      .nightActions(gameId)
+      .where('dayNumber', isEqualTo: dayNumber)
+      .snapshots()
+      .map((q) => q.docs.map(NightAction.fromDoc).toList());
 
   @override
-  Stream<List<Vote>> watchVotes(String gameId, int dayNumber) => throw UnimplementedError('FR-GAME-07');
+  Stream<NightAction?> watchMyNightAction(String gameId, int dayNumber, String uid) => fs
+      .nightActions(gameId)
+      .doc('${dayNumber}_$uid')
+      .snapshots()
+      .map((d) => d.exists ? NightAction.fromDoc(d) : null)
+      .handleError((_) {}); // henüz yoksa kurallar okumayı reddedebilir
 
   @override
-  Future<void> markRoleSeen(String gameId, String uid) => throw UnimplementedError('FR-GAME-01');
+  Stream<List<Vote>> watchVotes(String gameId, int dayNumber) => fs
+      .votes(gameId)
+      .where('dayNumber', isEqualTo: dayNumber)
+      .snapshots()
+      .map((q) => q.docs.map(Vote.fromDoc).toList());
 
   @override
-  Future<void> submitNightAction(String gameId, NightAction action) => throw UnimplementedError('FR-GAME-03');
+  Stream<Vote?> watchMyVote(String gameId, int dayNumber, String uid) => fs
+      .votes(gameId)
+      .doc('${dayNumber}_$uid')
+      .snapshots()
+      .map((d) => d.exists ? Vote.fromDoc(d) : null)
+      .handleError((_) {});
 
   @override
-  Future<void> submitVote(String gameId, Vote vote) => throw UnimplementedError('FR-GAME-07');
+  Future<void> markRoleSeen(String gameId, String uid) =>
+      guard(() => fs.gamePlayers(gameId).doc(uid).update({'hasSeenRole': true}));
+
+  @override
+  Future<void> submitNightAction(String gameId, NightAction action) => guard(
+        () => fs.nightActions(gameId).doc('${action.dayNumber}_${action.actorId}').set(action.toMap()),
+      );
+
+  @override
+  Future<void> submitVote(String gameId, Vote vote) =>
+      guard(() => fs.votes(gameId).doc('${vote.dayNumber}_${vote.voterId}').set(vote.toMap()));
 
   @override
   Future<void> submitMvpVote(String gameId, MvpVote vote) => throw UnimplementedError('FR-REWARD-02');
 
   @override
-  Future<void> sendMessage(String gameId, ChatMessage message) => throw UnimplementedError('FR-GAME-10');
+  Future<void> sendMessage(String gameId, ChatMessage message) =>
+      guard(() => fs.chatMessages(gameId).add(message.toMap()));
 
   @override
   Future<void> distributeRewards(String gameId) => throw UnimplementedError('FR-REWARD-04');

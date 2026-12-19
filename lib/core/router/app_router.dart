@@ -9,6 +9,10 @@ import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
 import '../../screens/dev/dev_screen_index.dart';
+import '../../screens/game/game_screen.dart';
+import '../../screens/game/narrator_screen.dart';
+import '../../screens/game/role_reveal_screen.dart';
+import '../../screens/game/rules_screen.dart';
 import '../../screens/home/home_screen.dart';
 import '../../screens/placeholder_screen.dart';
 import '../../screens/room/create_room_screen.dart';
@@ -83,12 +87,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           builder: (_, _) => const JoinRoomScreen()),
       GoRoute(path: AppRoute.lobby.path, name: AppRoute.lobby.name,
           builder: (_, state) => LobbyScreen(roomId: state.pathParameters['roomId']!)),
+      GoRoute(path: AppRoute.roleReveal.path, name: AppRoute.roleReveal.name,
+          builder: (_, state) => RoleRevealScreen(gameId: state.pathParameters['gameId']!)),
+      GoRoute(path: AppRoute.narrator.path, name: AppRoute.narrator.name,
+          builder: (_, state) => NarratorScreen(gameId: state.pathParameters['gameId']!)),
       for (final r in [
-        AppRoute.roleReveal,
-        AppRoute.narrator,
         AppRoute.gameResult,
         AppRoute.rewards,
-        AppRoute.game,
+      ])
+        _placeholderRoute(r),
+      GoRoute(path: AppRoute.game.path, name: AppRoute.game.name,
+          builder: (_, state) => GameScreen(gameId: state.pathParameters['gameId']!)),
+      GoRoute(path: AppRoute.rules.path, name: AppRoute.rules.name,
+          builder: (_, _) => const RulesScreen()),
+      for (final r in [
         AppRoute.cardDetail,
         AppRoute.profileEdit,
         AppRoute.history,
@@ -96,7 +108,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         AppRoute.friends,
         AppRoute.notifications,
         AppRoute.settings,
-        AppRoute.rules,
         AppRoute.admin,
         AppRoute.adminUsers,
         AppRoute.adminCards,

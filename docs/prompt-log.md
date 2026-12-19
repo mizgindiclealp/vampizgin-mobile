@@ -155,7 +155,24 @@
   - Oyun başlatma, motorun `RoleDistributor`'ını kullanır; kurallar arayüzde de (`validate`) gösterilir.
   - "Tek odada üyelik" kuralı ertelendi (modules/room-lobby §4.1).
 - **Doküman güncellemesi:** 06 §4.1, modules/room-lobby §4.1
-- **Test sonucu:** (Mizgin çalıştıracak)
+- **Test sonucu:** Uygulamada doğrulandı: oda kuruldu, 6 test botu eklendi, oyun başlatıldı; Firestore'da `games/{id}` + `players` + `secrets` + `roleCounts` (1 vampir, 1 doktor, 1 gözcü, 3 köylü) oluştu. Kurallar yayımlandı.
 - **Commit:** `feat(room): ana sayfa, oda kurma/katılma, lobi ve test botları (prompts/06-room-lobby.md)`
 
-<!-- Sonraki kayıt P-011: prompts/07-game-screens.md -->
+### P-011 · 2026-12-19 · prompts/07-game-screens.md
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** modules/game-engine, 07-game-rules, 05-ui-ux-guidelines (S09–S13, S26), 04-database-design §4.7–4.13, 06 §2.4
+- **Amaç:** Oyunun oynanabilir hâle gelmesi: rol kartı, gece, Mizgin sabahı, gündüz, oylama, anlatıcı paneli.
+- **Üretilen / değişen dosyalar:**
+  - `lib/repositories/game_repository.dart` (izleme ve oyuncu hamleleri), **`narrator_repository.dart`** (faz geçişleri, önizleme/onay, Avcı, iptal, bot hamleleri, `GameSnapshot`)
+  - `lib/providers/game_providers.dart`
+  - `lib/screens/game/role_reveal_screen.dart` (S09 – basılı tut, 3B dönen kart), `game_screen.dart` (S10–S12 + oyun sonu), `narrator_screen.dart` (S13), `rules_screen.dart` (S26), `widgets/{phase_countdown,player_grid,vampire_chat}.dart`
+  - `firestore.rules` – oyuncu kendi aksiyon/oy dokümanını henüz yokken de okuyabilir (kimlikten kontrol); `firestore.indexes.json` – messages(channel, createdAt); `test_rules` +1 test
+- **İnceleme notları / kararlar:**
+  - Avcı atışı anlatıcı üzerinden (modules/game-engine §4.1).
+  - "Oylama çözüldü" ayrı bir faz değil, `vote_result` olayıyla anlaşılır.
+  - Gece ekranında aksiyonu olmayan oyuncular "Köy uyuyor" görür; ölüler izleyici modunda.
+- **Doküman güncellemesi:** modules/game-engine §4.1
+- **Test sonucu:** `flutter analyze` – 2 lint düzeltildi (`avoid_types_as_parameter_names`: Firestore'daki `count` sınıfı; `use_build_context_synchronously`). Kural testleri geçti, kurallar ve indeks yayımlandı. Anlatıcı + 6 test botuyla ilk oyun baştan sona oynandı.
+- **Commit:** `feat(game): rol kartı, gece/sabah/gündüz/oylama ve anlatıcı paneli (prompts/07-game-screens.md)`
+
+<!-- Sonraki kayıt P-012: prompts/08-card-rewards.md -->
