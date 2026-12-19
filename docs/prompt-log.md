@@ -54,4 +54,18 @@
 - **Doküman güncellemesi:** —
 - **Commit:** `chore: Flutter projesi oluşturuldu ve Firebase bağlantısı kuruldu`
 
-<!-- Sonraki kayıt P-005: prompts/01-project-setup.md -->
+### P-005 · 2026-12-19 · prompts/01-project-setup.md
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** 01-project-overview, 03-technical-architecture, 05-ui-ux-guidelines (§1–4)
+- **Amaç:** Proje iskeleti: klasör yapısı, tema, router, ortak durum ekranları, sabitler.
+- **Üretilen / değişen dosyalar:** `lib/main.dart`, `lib/app.dart`, `lib/core/theme/{app_colors,app_theme}.dart`, `lib/core/constants/{strings,collections}.dart`, `lib/core/router/{app_routes,app_router}.dart`, `lib/screens/{placeholder_screen,shell/main_shell,dev/dev_screen_index}.dart`, `lib/widgets/state_views/{loading,error,empty}_view.dart`, `pubspec.yaml` (assets, flutter_riverpod, go_router, google_fonts), boş katman klasörleri.
+- **İnceleme notları:**
+  - `google_fonts` 9.x yeni `material_ui` paketini kullanıyor; Flutter 3.47'deki `TextTheme` ile tür uyuşmazlığı → derleme hatası. Sürüm `">=6.0.0 <9.0.0"` olarak sabitlendi.
+  - Windows'ta `flutter pub add "paket:<sürüm"` çalışmıyor (`<` işareti cmd tarafından yönlendirme sanılıyor) → sürüm `pubspec.yaml`'a elle yazıldı.
+  - Lint düzeltmeleri: `prefer_initializing_formals` (AppRoute.demoPath), gereksiz `!` kaldırıldı.
+  - Prompt'ta olmayan ek: geliştirme amaçlı **Ekran Haritası** (`/dev/screens`) – teslimden önce kaldırılacak.
+- **Doküman güncellemesi:** 03-technical-architecture §2'ye google_fonts sürüm notu eklendi.
+- **Test sonucu:** `flutter run` başarılı; koyu tema, Cinzel başlıklar, 4 sekmeli alt navigasyon çalışıyor.
+- **Commit:** `feat(core): proje iskeleti, tema ve 32 rota (prompts/01-project-setup.md)`
+
+<!-- Sonraki kayıt P-006: prompts/02-models-and-database.md -->

@@ -45,7 +45,7 @@
 | Yerel ayarlar | `shared_preferences` | Tema, ses ayarları |
 | Animasyon | `flutter_animate` | Kart açma, faz geçişleri |
 | Grafik | `fl_chart` | Profil ve yönetim istatistikleri |
-| Font | `google_fonts` | Cinzel, Inter |
+| Font | `google_fonts` | Cinzel, Inter. **Sürüm < 9.0.0** (9.x `material_ui` paketine geçti, Flutter 3.47 ile uyumsuz) |
 | QR | `qr_flutter` | Oda kodu QR (opsiyonel) |
 | Ses | `audioplayers` | Gece/sabah efektleri (opsiyonel) |
 | Test | `flutter_test`, `mocktail`, `fake_cloud_firestore` | |
