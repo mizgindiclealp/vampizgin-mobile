@@ -12,6 +12,11 @@ Rol dağıtımından oyun sonuna kadar tüm oyun akışı: rol gösterimi, gece 
 | **Uygulama katmanı** | `repositories/game_repository.dart`, `providers/game_*` | Firestore'dan oku, motoru çağır, sonucu batch ile yaz. |
 
 ### 2.1 Saf Motor API'si
+
+> **Uygulanan hâl (P-009):** `lib/game_engine/` – `engine_models.dart` (Side, ActionKind, Winner, RoleDef, Assignment, EnginePlayer, NightAction, NightResult, VoteResult), `role_distributor.dart`, `night_resolver.dart`, `vote_resolver.dart` (+ `HunterRule`, `resolveMvp`), `win_checker.dart`, `mizgin_narrator.dart`, `reward_calculator.dart`, `level_calculator.dart`. Barrel: `game_engine.dart`.
+> Motor enum'ları Firestore modellerindeki enum'lardan (Team, NightActionType…) bilerek ayrı tutuldu; dönüşüm repository'de yapılır. Vampir oyu eşitliğinde `NightResult.tieCandidates` döner, anlatıcı seçince `narratorChoice` ile tekrar çözümlenir.
+
+Aşağıdaki taslak ilk tasarımdır:
 ```dart
 class RoleDistributor {
   /// FR-GAME-01. Fisher–Yates ile karıştırır. Random dışarıdan verilir (test edilebilirlik).

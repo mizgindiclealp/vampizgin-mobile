@@ -125,4 +125,18 @@
 - **Ek not:** P-007 kural testleri ve deploy da başarılı (18/18, emülatör portu 8080 doluydu → 8085).
 - **Commit:** `feat(auth): kayıt, giriş, oturum ve rol bazlı yönlendirme (prompts/04-auth.md)`
 
-<!-- Sonraki kayıt P-009: prompts/05-game-engine-core.md -->
+### P-009 · 2026-12-19 · prompts/05-game-engine-core.md
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** 07-game-rules (tamamı), modules/game-engine (§2, §9), modules/card-rewards (§4.1, §8), 03-technical-architecture
+- **Amaç:** Oyun kurallarını uygulayan saf Dart motoru + testler (önce test senaryoları, sonra kod).
+- **Üretilen dosyalar:** `lib/game_engine/` (9 dosya), `test/game_engine/{fixtures,engine_test,reward_test}.dart`
+- **Kapsanan kurallar:** rol dağıtımı (Fisher–Yates, Lord vampir yerine, min. oyuncu filtreleri), doktor koruması (üst üste aynı kişi yok, kendine 1 kez), vampir çoğunluğu + anlatıcı eşitlik kararı, Gözcü/Sarhoş (%50 ters)/Lord (köy görünür), Mezar Kazıcı (yalnız önceden ölmüşler), Haberci (1 hak, öldüğü gece de yayımlanır, 200 karakter), Muhtar ağırlıklı oy, eşitlikte eleme yok, Avcı atışı, Köy Delisi önceliği, kazanma sırası, MVP eşitliği, 13 ödül kuralı, XP ve seviye/unvan, Mizgin şablonları.
+- **İnceleme notları / kararlar:**
+  - Motor enum adları (`Side`, `ActionKind`, `Winner`) Firestore modelleriyle çakışmasın diye farklı.
+  - "Motor saf Dart" kuralı bir testle otomatik denetleniyor (import taraması).
+  - Kanlı Ay olasılığı 5000 denemelik istatistik testiyle doğrulandı (~%3).
+- **Doküman güncellemesi:** modules/game-engine.md §2.1
+- **Test sonucu:** `flutter analyze` temiz, `flutter test test/game_engine` – tüm testler ilk çalıştırmada geçti.
+- **Commit:** `feat(engine): saf Dart oyun motoru ve kural testleri (prompts/05-game-engine-core.md)`
+
+<!-- Sonraki kayıt P-010: prompts/06-room-lobby.md -->
