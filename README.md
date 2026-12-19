@@ -36,7 +36,11 @@ Flutter · Dart · Firebase Authentication · Cloud Firestore · Security Rules 
 | Sosyal | S18 Profil · S19 Profil Düzenle · S20–S21 Oyun Geçmişi · S22 Liderlik · S23 Arkadaşlar · S24 Bildirimler · S25 Ayarlar · S26 Nasıl Oynanır |
 | Yönetim | S27 Panel & Sezon · S28 Kullanıcılar & Rol Matrisi · S29 Kartlar & Setler · S30 Kart Formu · S31 Karakter Rolleri · S32 Şikâyetler |
 
-<!-- Ekran görüntüleri: docs/screenshots/ klasörüne ekleyip aşağıya bağlayın -->
+### Ekran görüntüleri
+| Giriş | Kart Albümü | Anlatıcı · Gece | Mizgin Gazetesi | Kart Düzenleme (Yönetim) |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/login.png" width="170"> | <img src="docs/screenshots/album.png" width="170"> | <img src="docs/screenshots/narrator-night.png" width="170"> | <img src="docs/screenshots/narrator-newspaper.png" width="170"> | <img src="docs/screenshots/card-editor.png" width="170"> |
+| Koyu "gece" teması | Kazanılan kartlar görselli, diğerleri kilitli silüet | Gizli roller, botlar, gece aksiyonları | Sabah duyurusu: anlatıcı köye okur | Canlı kart önizlemesi, nadirlik ve düşme şansı |
 
 ## 🔐 Roller ve yetkilendirme
 | Rol | Yapabildikleri |
