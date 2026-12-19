@@ -5,9 +5,10 @@ import '../repositories/card_repository.dart';
 import '../repositories/game_repository.dart';
 import 'auth_providers.dart';
 
-/// Kart kataloğu (aktif kartlar)
+/// Kart kataloğu – pasif kartlar da gelir: sahipleri albümde görmeye devam eder (T-AD-02).
+/// Yeni oyunlarda yalnızca aktif kartlar verilir (narrator_repository).
 final cardsProvider = StreamProvider<List<GameCard>>(
-  (ref) => ref.watch(cardRepositoryProvider).watchCards(),
+  (ref) => ref.watch(cardRepositoryProvider).watchCards(includeInactive: true),
 );
 
 final cardsByIdProvider = Provider<Map<String, GameCard>>((ref) {

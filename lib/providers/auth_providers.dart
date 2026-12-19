@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/permissions/app_permission.dart';
+import '../core/utils/user_status.dart';
 import '../models/models.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/role_repository.dart';
@@ -23,7 +24,7 @@ final currentUserProvider = StreamProvider<AppUser?>((ref) {
 /// Backend kurallarıyla aynı mantık: admin her şeye yetkili, askıdaki kullanıcı hiçbir şeye.
 final currentPermissionsProvider = StreamProvider<Set<AppPermission>>((ref) {
   final user = ref.watch(currentUserProvider).value;
-  if (user == null || user.status == UserStatus.suspended) {
+  if (user == null || user.isSuspendedNow) {
     return Stream.value(const <AppPermission>{});
   }
   if (user.role == SystemRole.admin) {

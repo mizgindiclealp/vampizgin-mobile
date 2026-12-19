@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../models/models.dart';
 import '../../providers/auth_providers.dart';
+import '../../screens/admin/admin_card_edit_screen.dart';
+import '../../screens/admin/admin_cards_screen.dart';
+import '../../screens/admin/admin_dashboard_screen.dart';
+import '../../screens/admin/admin_game_roles_screen.dart';
+import '../../screens/admin/admin_reports_screen.dart';
+import '../../screens/admin/admin_users_screen.dart';
 import '../../screens/auth/forgot_password_screen.dart';
 import '../../screens/cards/album_screen.dart';
 import '../../screens/cards/card_detail_screen.dart';
@@ -31,6 +36,7 @@ import '../../screens/social/profile_screen.dart';
 import '../../screens/social/settings_screen.dart';
 import '../constants/strings.dart';
 import '../permissions/app_permission.dart';
+import '../utils/user_status.dart';
 import 'app_routes.dart';
 
 /// Alt navigasyonlu kabuğun (ShellRoute) içindeki sekmeler.
@@ -111,6 +117,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           builder: (_, _) => const RulesScreen()),
       GoRoute(path: AppRoute.cardDetail.path, name: AppRoute.cardDetail.name,
           builder: (_, state) => CardDetailScreen(cardId: state.pathParameters['cardId']!)),
+      GoRoute(path: AppRoute.userProfile.path, name: AppRoute.userProfile.name,
+          builder: (_, state) => ProfileScreen(uid: state.pathParameters['uid']!)),
       GoRoute(path: AppRoute.profileEdit.path, name: AppRoute.profileEdit.name,
           builder: (_, _) => const EditProfileScreen()),
       GoRoute(path: AppRoute.history.path, name: AppRoute.history.name,
@@ -123,15 +131,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: AppRoute.settings.path, name: AppRoute.settings.name,
           builder: (_, _) => const SettingsScreen()),
-      for (final r in [
-        AppRoute.admin,
-        AppRoute.adminUsers,
-        AppRoute.adminCards,
-        AppRoute.adminCardEdit,
-        AppRoute.adminGameRoles,
-        AppRoute.adminReports,
-      ])
-        _placeholderRoute(r),
+      // Yönetim – yetki koruması _redirect + _routePermissions'ta (T-AD-03)
+      GoRoute(path: AppRoute.admin.path, name: AppRoute.admin.name,
+          builder: (_, _) => const AdminDashboardScreen()),
+      GoRoute(path: AppRoute.adminUsers.path, name: AppRoute.adminUsers.name,
+          builder: (_, _) => const AdminUsersScreen()),
+      GoRoute(path: AppRoute.adminCardEdit.path, name: AppRoute.adminCardEdit.name,
+          builder: (_, state) => AdminCardEditScreen(cardId: state.uri.queryParameters['cardId'])),
+      GoRoute(path: AppRoute.adminCards.path, name: AppRoute.adminCards.name,
+          builder: (_, _) => const AdminCardsScreen()),
+      GoRoute(path: AppRoute.adminGameRoles.path, name: AppRoute.adminGameRoles.name,
+          builder: (_, _) => const AdminGameRolesScreen()),
+      GoRoute(path: AppRoute.adminReports.path, name: AppRoute.adminReports.name,
+          builder: (_, _) => const AdminReportsScreen()),
 
       GoRoute(
         path: AppRoute.devScreens.path,
@@ -200,7 +212,7 @@ String? _redirect(Ref ref, GoRouterState state) {
   final required = _routePermissions[route];
   if (required == null) return null;
 
-  if (user.status == UserStatus.suspended) {
+  if (user.isSuspendedNow) {
     _notify('Hesabın askıda olduğu için bu bölüme erişemezsin.');
     return AppRoute.home.path;
   }
@@ -227,13 +239,3 @@ void _notify(String message) {
       ..showSnackBar(SnackBar(content: Text(message)));
   });
 }
-
-GoRoute _placeholderRoute(AppRoute r) => GoRoute(
-      path: r.path,
-      name: r.name,
-      builder: (context, state) => PlaceholderScreen(
-        route: r,
-        params: {...state.pathParameters, ...state.uri.queryParameters},
-        showBack: !shellRoutes.contains(r),
-      ),
-    );

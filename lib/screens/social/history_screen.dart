@@ -198,7 +198,7 @@ class _Board extends ConsumerWidget {
                 title: Text(s.displayName),
                 subtitle: Text('${s.title} · Seviye ${s.level}'),
                 trailing: Text('${value(s)} ${orderBy == 'wins' ? 'galibiyet' : 'XP'}'),
-                onTap: () => context.push('/profile/${s.uid}'),
+                onTap: () => context.push('/user/${s.uid}'),
               );
             },
           ),

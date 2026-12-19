@@ -209,4 +209,20 @@
 - **Test sonucu:** analyze temiz, tüm testler geçti, kural testleri 22/22; deploy edildi, iki emülatörle arkadaşlık ve bildirim akışı denendi.
 - **Commit:** `feat(social): profil, geçmiş, liderlik, arkadaşlar, bildirimler, ayarlar (prompts/09-social.md)`
 
-<!-- Sonraki kayıt P-014: prompts/10-admin.md -->
+### P-014 · 2026-12-19 · prompts/10-admin.md
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** modules/admin, 06-authentication-authorization, 04-database-design (§4.2–4.4, 4.15–4.16, 4.18, 4.21, 4.24–4.25), 07-game-rules (§3, §7)
+- **Amaç:** Yönetim panelleri (S27–S32), moderasyon, rol/yetki matrisi, sezon yönetimi.
+- **Üretilen / değişen dosyalar:**
+  - Repository'ler: `card` (kart/set/karakter rolü kaydetme, yumuşak silme), `role` (matris, rol değiştirme – tek batch), `report` (liste, üstlen, uyar/askı/ret, askı kaldırma – tek batch), `stats` (sistem özeti, son oyunlar, sezonu bitir), `user` (tüm kullanıcılar)
+  - `lib/providers/admin_providers.dart`, `lib/core/constants/labels.dart`, `lib/core/utils/user_status.dart`
+  - `lib/screens/admin/` – S27 panel + sezon + başlangıç verisi, S28 kullanıcılar + matris, S29 kartlar + setler, S30 kart formu (canlı önizleme), S31 karakter rolleri, S32 şikâyetler, ortak onay diyalogları
+  - `app_router.dart` (yönetim rotaları, yer tutucular kaldırıldı), `main_shell.dart`, `album_screen.dart`, `card_providers.dart`, `game_card_view.dart`, `dev_screen_index.dart`
+  - `firestore.rules` (askı süresi, rol/moderasyon korumaları, sezon sıfırlama, olay günlüğü) + 4 kural testi; `test/admin_test.dart`
+- **İnceleme notları / kararlar:** modules/admin §3.1
+- **Doküman güncellemesi:** modules/admin §3.1
+- **Hata ve düzeltme:** Başka oyuncunun profilini `context.push('/profile/:uid')` ile açmak sekme kabuğunu ikinci kez yığına ekledi (`keyReservation` assertion). Kabuk dışında yeni rota `/user/:uid` eklendi; arkadaşlar, liderlik ve kullanıcı yönetimi bu rotayı kullanır. Bir `use_build_context_synchronously` uyarısı giderildi.
+- **Test sonucu:** analyze temiz, birim testleri ve kural testleri (26) geçti; deploy edildi. İki emülatörde kart oluşturma, rol değiştirme, şikâyet → askı → askı kaldırma akışları denendi.
+- **Commit:** `feat(admin): yönetim panelleri, moderasyon, rol matrisi, sezon (prompts/10-admin.md)`
+
+<!-- Sonraki kayıt P-015: prompts/11-testing.md -->

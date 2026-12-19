@@ -7,7 +7,7 @@ import {
   assertFails, assertSucceeds, initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp,
 } from 'firebase/firestore';
 
 let env;
@@ -211,5 +211,45 @@ describe('Ek senaryolar', () => {
     await env.withSecurityRulesDisabled((ctx) =>
       setDoc(doc(ctx.firestore(), 'rooms', 'full'), { narratorId: 'narrator', status: 'open', memberCount: 5, settings: { maxPlayers: 5 } }));
     await assertFails(setDoc(doc(as('p1'), 'rooms/full/members', 'p1'), { uid: 'p1', isReady: false }));
+  });
+});
+
+describe('Yönetim (prompts/10)', () => {
+  test('Moderatör şikâyeti tek batch ile sonuçlandırır; admini ve kendini askıya alamaz', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'reports', 'r1'), { reporterId: 'p1', reportedUserId: 'p5', status: 'open', reason: 'abuse' }));
+    const db = as('mod1');
+    const until = Timestamp.fromDate(new Date(Date.now() + 86400000));
+    const b = writeBatch(db);
+    b.update(doc(db, 'reports', 'r1'), { status: 'resolved', assignedTo: 'mod1', resolution: 'Hakaret' });
+    b.update(doc(db, 'users', 'p5'), { status: 'suspended', suspendedUntil: until, updatedAt: serverTimestamp() });
+    b.set(doc(db, 'moderation_logs', 'log2'), { actorId: 'mod1', targetUserId: 'p5', action: 'suspend', reason: 'Hakaret' });
+    b.set(doc(db, 'users/p5/notifications', 'n1'), { type: 'moderation', title: 'Askı', body: '…', isRead: false });
+    await assertSucceeds(b.commit());
+    await assertFails(updateDoc(doc(db, 'users', 'admin1'), { status: 'suspended' }));
+    await assertFails(updateDoc(doc(db, 'users', 'mod1'), { status: 'warned' }));
+  });
+
+  test('Süresi dolan askı kendiliğinden biter; kalıcı askı sürer', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'users', 'expired'),
+      { ...user('expired', 'player', 'suspended'), suspendedUntil: Timestamp.fromDate(new Date(Date.now() - 60000)) }));
+    await assertSucceeds(setDoc(doc(as('expired'), 'rooms', 'r_exp'), { narratorId: 'expired', status: 'open' }));
+    await assertFails(setDoc(doc(as('banned'), 'rooms', 'r_ban'), { narratorId: 'banned', status: 'open' }));
+  });
+
+  test('Rol değiştirme: admin yapar; moderatör yapamaz; kimse kendi rolünü değiştiremez', async () => {
+    await assertSucceeds(updateDoc(doc(as('admin1'), 'users', 'p1'), { role: 'moderator', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('mod1'), 'users', 'p2'), { role: 'moderator' }));
+    await assertFails(updateDoc(doc(as('admin1'), 'users', 'admin1'), { role: 'player' }));
+  });
+
+  test('Sezon bitişi: admin sezon puanını yalnızca sıfırlayabilir', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'user_stats', 'p1'), { uid: 'p1', xp: 500, seasonXp: 120, seasonWins: 3, seasonId: 'season_1' }));
+    await assertFails(updateDoc(doc(as('admin1'), 'user_stats', 'p1'), { seasonXp: 999, seasonWins: 0 }));
+    await assertFails(updateDoc(doc(as('p2'), 'user_stats', 'p1'), { seasonXp: 0, seasonWins: 0 }));
+    await assertFails(updateDoc(doc(as('admin1'), 'user_stats', 'p1'), { xp: 0, seasonXp: 0, seasonWins: 0 }));
+    await assertSucceeds(updateDoc(doc(as('admin1'), 'user_stats', 'p1'),
+      { seasonXp: 0, seasonWins: 0, seasonId: 'season_2', updatedAt: serverTimestamp() }));
   });
 });

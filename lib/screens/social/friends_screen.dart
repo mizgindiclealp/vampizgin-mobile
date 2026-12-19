@@ -89,7 +89,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
               leading: AvatarCircle(avatarId: u.avatarId, size: 40),
               title: Text(u.displayName),
               subtitle: Text('@${u.username}'),
-              onTap: () => context.push('/profile/${u.uid}'),
+              onTap: () => context.push('/user/${u.uid}'),
               trailing: friendships.any((f) => f.userIds.contains(u.uid))
                   ? const Icon(Icons.check_rounded)
                   : IconButton(
@@ -177,7 +177,7 @@ class _FriendTile extends ConsumerWidget {
       title: Text(u?.displayName ?? '…'),
       subtitle: Text(u == null ? '' : '@${u.username}'),
       trailing: trailing,
-      onTap: () => context.push('/profile/$uid'),
+      onTap: () => context.push('/user/$uid'),
     );
   }
 }

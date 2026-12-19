@@ -45,7 +45,10 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen> {
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(onRetry: () => ref.invalidate(cardsProvider)),
         data: (all) {
-          final inSet = all.where((c) => setId == null || c.setId == setId).toList()
+          final inSet = all
+              .where((c) => c.isActive || mine.containsKey(c.id))
+              .where((c) => setId == null || c.setId == setId)
+              .toList()
             ..sort((a, b) => a.rarity.index.compareTo(b.rarity.index));
           final ownedInSet = inSet.where((c) => mine.containsKey(c.id)).length;
           final shown = inSet

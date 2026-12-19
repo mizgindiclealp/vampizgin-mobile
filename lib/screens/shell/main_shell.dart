@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/strings.dart';
+import '../../core/constants/labels.dart';
 import '../../core/permissions/app_permission.dart';
+import '../../core/utils/user_status.dart';
 import '../../core/router/app_routes.dart';
 import '../../models/models.dart';
 import '../../providers/auth_providers.dart';
@@ -30,7 +32,7 @@ class MainShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider).value;
-    final suspended = user?.status == UserStatus.suspended;
+    final suspended = user?.isSuspendedNow ?? false;
 
     return Scaffold(
       key: shellScaffoldKey,
@@ -181,11 +183,5 @@ class _AppDrawer extends ConsumerWidget {
         onTap: () => go(r),
       );
 
-  static String _roleLabel(SystemRole r) => switch (r) {
-        SystemRole.admin => 'Sistem Yöneticisi',
-        SystemRole.designer => 'Kart Tasarımcısı',
-        SystemRole.moderator => 'Moderatör',
-        SystemRole.player => 'Oyuncu',
-        SystemRole.spectator => 'İzleyici',
-      };
+  static String _roleLabel(SystemRole r) => Labels.role(r);
 }

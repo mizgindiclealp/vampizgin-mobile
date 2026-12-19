@@ -29,6 +29,9 @@ enum AppRoute {
   // Profil ve sosyal
   profileEdit('S19', 'Profil Düzenle', '/profile/edit'),
   profile('S18', 'Profil', '/profile/:uid', demoPath: '/profile/me'),
+  // Başka bir oyuncunun profili: sekme kabuğunun DIŞINDA açılır (kabuk içindeki
+  // rotayı üstüne push etmek "keyReservation" hatası verir).
+  userProfile('S18', 'Oyuncu Profili', '/user/:uid', demoPath: '/user/me'),
   history('S20', 'Oyun Geçmişi', '/history'),
   historyDetail('S21', 'Oyun Geçmişi Detay', '/history/:gameId', demoPath: '/history/demo'),
   leaderboard('S22', 'Liderlik Tablosu', '/leaderboard'),

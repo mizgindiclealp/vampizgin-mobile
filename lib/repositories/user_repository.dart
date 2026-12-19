@@ -29,6 +29,9 @@ abstract interface class UserRepository {
 
   /// FR-SOCIAL-05
   Future<List<AppUser>> searchByUsername(String prefix, {int limit = 20});
+
+  /// FR-ADMIN-01 – yönetim listesi (kullanıcı adına göre)
+  Stream<List<AppUser>> watchAllUsers({int limit = 300});
 }
 
 class FirestoreUserRepository implements UserRepository {
@@ -95,6 +98,13 @@ class FirestoreUserRepository implements UserRepository {
             .get();
         return q.docs.map(AppUser.fromDoc).toList();
       });
+
+  @override
+  Stream<List<AppUser>> watchAllUsers({int limit = 300}) => fs.users
+      .orderBy('username')
+      .limit(limit)
+      .snapshots()
+      .map((q) => q.docs.map(AppUser.fromDoc).toList());
 }
 
 final userRepositoryProvider = Provider<UserRepository>(

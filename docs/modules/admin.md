@@ -61,6 +61,16 @@ Ana kabukta **Drawer** içinde "Yönetim" bölümü; kullanıcının yetkisi ola
 - Aksiyonlar: "Üstlen" (`in_review`, `assignedTo`), "Uyar", "Askıya al" (1 gün / 7 gün / kalıcı), "Reddet". Her aksiyon: `reports` güncellenir + `users.status` + `moderation_logs` + şikâyet edilene `notifications` (`moderation`).
 - Askıyı kaldırma: kullanıcı detayından.
 
+### 3.1 Uygulama notları (P-014)
+- Grafikler `fl_chart` yerine yatay/dikey çubuklarla çizildi (ek paket yok). "En çok kazanılan 5 kart" grafiği yerine "En çok oynanan roller" kullanıldı: kart sayımı tüm kullanıcıların alt koleksiyonlarında collectionGroup sorgusu ve ek kural gerektiriyordu.
+- Kart görselleri emoji sanatıdır; `imageAsset` dosya adı `CardArt` sözlüğündeki anahtarı seçer (S30'da 23 görsel arasından seçim).
+- Süreli askı, `suspendedUntil` geçince kendiliğinden biter (`isActiveUser()` kuralı + istemcideki `isSuspendedNow`); ayrıca bir zamanlayıcı gerekmez.
+- Kurallarla ek korumalar: kimse kendi rolünü değiştiremez / kendini moderasyona alamaz; admin yapmak ve adminin rolünü değiştirmek yalnızca admin'e açık; adminler moderasyona tabi değildir.
+- Sezon bitişi: `seasons` arşivi + yeni sezon tek batch; sezon puanlarının sıfırlanması 450'lik batch'lerle (kural: yalnızca `seasonXp/seasonWins/seasonId` ve yalnızca 0'a).
+- Moderatör, şikâyeti incelerken ilgili oyunun olay günlüğünü okuyabilir (`events` kuralına `report.manage` eklendi).
+- Pasif kartlar `cardsProvider` ile gelir; albüm yalnızca aktif veya sahip olunan kartları gösterir (T-AD-02).
+- "Başlangıç verisini yükle" S27'ye taşındı; Ekran Haritası'ndan kaldırıldı.
+
 ## 4. Test Senaryoları
 | # | Senaryo | Beklenen |
 |---|---------|----------|

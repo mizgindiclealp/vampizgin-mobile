@@ -21,9 +21,30 @@ abstract final class CardArt {
     'headline': '📰',
     'masked_lord': '🎭',
     'blood_moon': '🌕',
+    // Tasarımcının yeni kartlar için seçebileceği ek görseller (S30)
+    'wolf_howl': '🐺',
+    'garlic_wreath': '🧅',
+    'coffin': '⚰️',
+    'candle': '🕯️',
+    'raven': '🦉',
+    'crown': '👑',
+    'skull': '💀',
+    'potion': '🧪',
+    'full_moon_night': '🌙',
+    'stake': '🗡️',
   };
 
+  /// `assets/cards/` altındaki seçilebilir görseller (S30 açılır listesi)
+  static List<String> get assetPaths => [for (final k in emojis.keys) 'assets/cards/$k.png'];
+
+  static String _key(String path) => path.split('/').last.split('.').first;
+
   static String emoji(String cardId) => emojis[cardId] ?? '🂠';
+
+  /// Kartın görseli: önce kart kimliği (seed kartları), sonra seçilen görsel dosyası.
+  static String forCard(GameCard card) => emojis[card.id] ?? emojis[_key(card.imageAsset)] ?? '🂠';
+
+  static String forAsset(String path) => emojis[_key(path)] ?? '🂠';
 
   /// Kartın nasıl kazanıldığı – kart detayında gösterilir (07-game-rules §7)
   static String ruleText(AwardRule r) => switch (r) {
@@ -85,7 +106,7 @@ class GameCardFace extends StatelessWidget {
                 fit: BoxFit.cover,
                 width: double.infinity,
                 errorBuilder: (_, _, _) => Center(
-                  child: Text(CardArt.emoji(card.id), style: TextStyle(fontSize: width * 0.38)),
+                  child: Text(CardArt.forCard(card), style: TextStyle(fontSize: width * 0.38)),
                 ),
               ),
             ),
@@ -178,7 +199,7 @@ class LockedCard extends StatelessWidget {
             opacity: 0.15,
             child: ColorFiltered(
               colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcATop),
-              child: Text(CardArt.emoji(card.id), style: TextStyle(fontSize: width * 0.35)),
+              child: Text(CardArt.forCard(card), style: TextStyle(fontSize: width * 0.35)),
             ),
           ),
           Icon(Icons.lock_outline_rounded, size: width * 0.14, color: scheme.onSurfaceVariant),

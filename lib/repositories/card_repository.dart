@@ -1,4 +1,5 @@
-// Uygulandı: okuma ve albüm (prompts/06, 08). Kalan: yönetim yazmaları → prompts/10
+// Uygulandı: prompts/06, 08, 10
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/errors/app_exception.dart';
@@ -62,13 +63,27 @@ class FirestoreCardRepository implements CardRepository {
       guard(() => fs.userCards(uid).doc(cardId).update({'isNew': false}));
 
   @override
-  Future<void> saveCard(GameCard card) => throw UnimplementedError('FR-ADMIN-04');
+  Future<void> saveCard(GameCard card) => guard(() {
+        // Boş kimlik = yeni kart (otomatik kimlik). Düzenlemede yalnızca form alanları değişir.
+        final ref = card.id.isEmpty ? fs.cards.doc() : fs.cards.doc(card.id);
+        final data = card.toMap()..['updatedAt'] = FieldValue.serverTimestamp();
+        if (card.id.isNotEmpty) data.remove('createdAt');
+        return ref.set(data, SetOptions(merge: true));
+      });
 
   @override
-  Future<void> setCardActive(String cardId, bool isActive) => throw UnimplementedError('FR-ADMIN-04');
+  Future<void> setCardActive(String cardId, bool isActive) => guard(() => fs.cards.doc(cardId).update({
+        'isActive': isActive,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }));
 
   @override
-  Future<void> saveSet(CardSet set) => throw UnimplementedError('FR-ADMIN-05');
+  Future<void> saveSet(CardSet set) => guard(() {
+        final ref = set.id.isEmpty ? fs.cardSets.doc() : fs.cardSets.doc(set.id);
+        final data = set.toMap()..['updatedAt'] = FieldValue.serverTimestamp();
+        if (set.id.isNotEmpty) data.remove('createdAt');
+        return ref.set(data, SetOptions(merge: true));
+      });
 
   @override
   Stream<List<GameRole>> watchGameRoles({bool includeInactive = false}) =>
@@ -78,7 +93,16 @@ class FirestoreCardRepository implements CardRepository {
           ]);
 
   @override
-  Future<void> saveGameRole(GameRole role) => throw UnimplementedError('FR-ADMIN-06');
+  Future<void> saveGameRole(GameRole role) => guard(() async {
+        // Temel roller (vampire, villager) pasifleştirilemez – modules/admin.md §3 S31
+        if (!role.isActive && const {'vampire', 'villager'}.contains(role.key)) {
+          throw const AppException('base-role', 'Vampir ve Köylü rolleri pasifleştirilemez.');
+        }
+        final ref = fs.gameRoles.doc(role.key);
+        final data = role.toMap()..['updatedAt'] = FieldValue.serverTimestamp();
+        if ((await ref.get()).exists) data.remove('createdAt');
+        await ref.set(data, SetOptions(merge: true));
+      });
 }
 
 final cardRepositoryProvider = Provider<CardRepository>(

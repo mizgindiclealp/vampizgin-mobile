@@ -16,7 +16,11 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function uid() { return request.auth.uid; }
     function me() { return get(/databases/$(database)/documents/users/$(uid())).data; }
-    function isActiveUser() { return signedIn() && me().status != 'suspended'; }
+    // Süreli askı, süresi dolunca kendiliğinden biter (suspendedUntil geçmişte kalır)
+    function isActiveUser() {
+      return signedIn() && (me().status != 'suspended'
+        || (me().get('suspendedUntil', null) is timestamp && me().suspendedUntil < request.time));
+    }
     function isAdmin() { return isActiveUser() && me().role == 'admin'; }
     function hasPerm(p) {
       return isActiveUser() && (
@@ -67,9 +71,14 @@ service cloud.firestore {
         && !request.resource.data.diff(resource.data).affectedKeys()
               .hasAny(['role', 'status', 'suspendedUntil', 'uid', 'email']);
       // Admin rol değiştirir (FR-ADMIN-02)
-      allow update: if hasPerm('user.role_change') && changedOnly(['role', 'updatedAt']);
+      // Kimseyi admin yapamaz / admini düşüremez – bu yalnızca admin'e açık; kendi rolünü değiştiremez
+      allow update: if hasPerm('user.role_change') && changedOnly(['role', 'updatedAt'])
+        && userId != uid()
+        && ((request.resource.data.role != 'admin' && resource.data.role != 'admin') || isAdmin());
       // Moderatör uyarır / askıya alır (FR-ADMIN-09)
-      allow update: if hasPerm('user.moderate') && changedOnly(['status', 'suspendedUntil', 'updatedAt']);
+      // Adminler moderasyona tabi değildir; kimse kendini moderasyona alamaz/askıdan çıkaramaz
+      allow update: if hasPerm('user.moderate') && changedOnly(['status', 'suspendedUntil', 'updatedAt'])
+        && userId != uid() && resource.data.role != 'admin';
       allow delete: if false;
 
       match /cards/{cardId} {
@@ -201,7 +210,8 @@ service cloud.firestore {
       }
 
       match /events/{eventId} {
-        allow read: if isPlayer(gameId) || isNarrator(gameId);
+        // Moderatör şikâyeti incelerken oyunun olay günlüğünü görür (S32)
+        allow read: if isPlayer(gameId) || isNarrator(gameId) || hasPerm('report.manage');
         allow create: if isNarratorAfter(gameId);
         allow update, delete: if false;
       }
@@ -242,6 +252,10 @@ service cloud.firestore {
       // Kullanıcı kendi görünen adını/avatarını eşitleyebilir
       allow update: if signedIn() && userId == uid()
         && changedOnly(['displayName', 'avatarId', 'updatedAt']);
+      // Sezon bitişi: sezon puanları sıfırlanır (FR-ADMIN-11)
+      allow update: if hasPerm('season.manage')
+        && changedOnly(['seasonXp', 'seasonWins', 'seasonId', 'updatedAt'])
+        && request.resource.data.seasonXp == 0 && request.resource.data.seasonWins == 0;
       allow delete: if false;
     }
 
