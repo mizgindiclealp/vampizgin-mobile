@@ -29,6 +29,12 @@ Oyuncunun kimliği ve ilerlemesi (profil, geçmiş, liderlik), arkadaşlık, şi
 6. Şifre değiştirme için mevcut şifre ile `reauthenticateWithCredential` gerekir.
 7. Okunmamış bildirim sayısı `notifications where isRead == false` sayısıdır (`count()` sorgusu).
 
+### 4.1 Uygulama notları (P-013)
+- Rol bazlı galibiyet grafiği `fl_chart` yerine yatay çubuklarla (LinearProgressIndicator) çizildi – ek paket yok.
+- Ayarlar yalnızca `users.settings` içinde tutulur (shared_preferences kullanılmadı); tema `app.dart`'ta kullanıcının ayarından anında uygulanır.
+- Sezon liderliği `seasonXp` alanına göre sıralanır (sezon bitince sıfırlanır – prompts/10); `seasonId` filtresi kullanılmadı.
+- Arkadaşlık kontrolü için kural güncellendi: taraflar `{uidA}_{uidB}` dokümanını henüz yokken de okuyabilir.
+
 ## 5. Yetkilendirme
 - Profil ve istatistikler: giriş yapmış herkes okur.
 - Bildirimler: yalnızca sahibi okur/günceller/siler.

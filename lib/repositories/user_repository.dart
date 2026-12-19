@@ -1,4 +1,4 @@
-// Kısmen uygulandı (prompts/04-auth.md). Kalanlar: prompts/09-social.md
+// Uygulandı: prompts/04 (oturum), 08 (vitrin), 09 (profil, ayarlar, arama)
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -56,10 +56,26 @@ class FirestoreUserRepository implements UserRepository {
       });
 
   @override
-  Future<void> updateProfile(String uid, {String? displayName, String? bio, String? avatarId}) => throw UnimplementedError('FR-SOCIAL-01');
+  Future<void> updateProfile(String uid, {String? displayName, String? bio, String? avatarId}) =>
+      guard(() async {
+        final user = {
+          'displayName': ?displayName,
+          'bio': ?bio,
+          'avatarId': ?avatarId,
+          'updatedAt': FieldValue.serverTimestamp(),
+        };
+        // Liderlik tablosundaki görünen ad/avatar da eşitlenir (denormalize alanlar)
+        final stats = {'displayName': ?displayName, 'avatarId': ?avatarId, 'updatedAt': FieldValue.serverTimestamp()};
+        final b = fs.batch()..update(fs.users.doc(uid), user);
+        if (stats.length > 1) b.update(fs.userStats.doc(uid), stats);
+        await b.commit();
+      });
 
   @override
-  Future<void> updateSettings(String uid, UserSettings settings) => throw UnimplementedError('FR-SET-01');
+  Future<void> updateSettings(String uid, UserSettings settings) => guard(() => fs.users.doc(uid).update({
+        'settings': settings.toMap(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }));
 
   @override
   Future<void> setShowcaseCard(String uid, String? cardId) => guard(() => fs.users.doc(uid).update({
@@ -68,7 +84,17 @@ class FirestoreUserRepository implements UserRepository {
       }));
 
   @override
-  Future<List<AppUser>> searchByUsername(String prefix, {int limit = 20}) => throw UnimplementedError('FR-SOCIAL-05');
+  Future<List<AppUser>> searchByUsername(String prefix, {int limit = 20}) => guard(() async {
+        final p = prefix.trim().toLowerCase();
+        if (p.isEmpty) return const [];
+        final q = await fs.users
+            .orderBy('username')
+            .startAt([p])
+            .endAt(['$p\uf8ff'])
+            .limit(limit)
+            .get();
+        return q.docs.map(AppUser.fromDoc).toList();
+      });
 }
 
 final userRepositoryProvider = Provider<UserRepository>(

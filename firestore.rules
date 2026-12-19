@@ -252,8 +252,10 @@ service cloud.firestore {
 
     // ───────────── Sosyal ─────────────
     match /friendships/{friendshipId} {
-      allow read: if signedIn() && uid() in resource.data.userIds;
+      // Kimlik {uidA}_{uidB}: taraflardan biri, doküman henüz yokken de kontrol edebilsin
+      allow read: if signedIn() && (uid() in friendshipId.split('_') || uid() in resource.data.userIds);
       allow create: if isActiveUser() && uid() in request.resource.data.userIds
+        && request.resource.data.userIds.size() == 2
         && request.resource.data.requesterId == uid()
         && request.resource.data.status == 'pending';
       allow update: if signedIn() && uid() in resource.data.userIds

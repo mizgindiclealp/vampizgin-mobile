@@ -1,6 +1,8 @@
-// Kısmen uygulandı: watchStats (prompts/06). Kalanlar: prompts/09, 10
+// Uygulandı: prompts/06, 09. Kalan: sezon bitirme ve sistem özeti → prompts/10
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/errors/app_exception.dart';
 import '../models/models.dart';
 import '../services/firestore_service.dart';
 
@@ -36,13 +38,32 @@ class FirestoreStatsRepository implements StatsRepository {
       fs.userStats.doc(uid).snapshots().map((d) => d.exists ? UserStats.fromDoc(d) : null);
 
   @override
-  Future<List<UserStats>> leaderboard({required String orderBy, String? seasonId, int limit = 50}) => throw UnimplementedError('FR-SOCIAL-04');
+  /// [orderBy]: 'seasonXp' | 'xp' | 'wins'. Sezon sıralaması seasonXp ile yapılır
+  /// (sezon sonunda seasonXp sıfırlanır – prompts/10).
+  Future<List<UserStats>> leaderboard({required String orderBy, String? seasonId, int limit = 50}) =>
+      guard(() async {
+        final q = await fs.userStats.orderBy(orderBy, descending: true).limit(limit).get();
+        return q.docs.map(UserStats.fromDoc).toList();
+      });
 
   @override
-  Future<List<Game>> myGameHistory(String uid, {int limit = 20, Game? startAfter}) => throw UnimplementedError('FR-SOCIAL-03');
+  Future<List<Game>> myGameHistory(String uid, {int limit = 20, Game? startAfter}) => guard(() async {
+        var q = fs.games
+            .where('playerIds', arrayContains: uid)
+            .where('status', isEqualTo: GameStatus.finished.value)
+            .orderBy('finishedAt', descending: true)
+            .limit(limit);
+        if (startAfter?.finishedAt case final t?) q = q.startAfter([Timestamp.fromDate(t)]);
+        final snap = await q.get();
+        return snap.docs.map(Game.fromDoc).toList();
+      });
 
   @override
-  Stream<Season?> watchActiveSeason() => throw UnimplementedError('FR-ADMIN-11');
+  Stream<Season?> watchActiveSeason() => fs.seasons
+      .where('status', isEqualTo: SeasonStatus.active.value)
+      .limit(1)
+      .snapshots()
+      .map((q) => q.docs.isEmpty ? null : Season.fromDoc(q.docs.first));
 
   @override
   Future<void> endSeasonAndStartNew({required String actorId, required String newSeasonName}) => throw UnimplementedError('FR-ADMIN-11');

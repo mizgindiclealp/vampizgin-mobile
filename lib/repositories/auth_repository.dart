@@ -40,6 +40,9 @@ abstract interface class AuthRepository {
 
   /// FR-AUTH-06
   Future<void> sendPasswordReset(String email);
+
+  /// FR-SET-04 – mevcut şifreyle yeniden doğrulama gerekir.
+  Future<void> changePassword(String currentPassword, String newPassword);
 }
 
 class FirebaseAuthRepository implements AuthRepository {
@@ -105,6 +108,18 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() => guard(() => auth.signOut());
+
+  @override
+  Future<void> changePassword(String currentPassword, String newPassword) => guard(() async {
+        final user = auth.currentUser;
+        if (user == null || user.email == null) {
+          throw const AppException('no-user', 'Oturum bulunamadı.');
+        }
+        await user.reauthenticateWithCredential(
+          EmailAuthProvider.credential(email: user.email!, password: currentPassword),
+        );
+        await user.updatePassword(newPassword);
+      });
 
   @override
   Future<void> sendPasswordReset(String email) =>

@@ -1,6 +1,7 @@
-// İSKELET – metot gövdeleri ilgili prompt'ta yazılacak.
+// Uygulandı: prompts/09
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/errors/app_exception.dart';
 import '../models/models.dart';
 import '../services/firestore_service.dart';
 
@@ -32,22 +33,39 @@ class FirestoreNotificationRepository implements NotificationRepository {
   final FirestoreService fs;
 
   @override
-  Stream<List<AppNotification>> watchNotifications(String uid) => throw UnimplementedError('FR-NOTIF-01');
+  Stream<List<AppNotification>> watchNotifications(String uid) => fs
+      .notifications(uid)
+      .orderBy('createdAt', descending: true)
+      .limit(50)
+      .snapshots()
+      .map((q) => q.docs.map(AppNotification.fromDoc).toList());
 
   @override
-  Stream<int> watchUnreadCount(String uid) => throw UnimplementedError('FR-NOTIF-03');
+  Stream<int> watchUnreadCount(String uid) =>
+      fs.notifications(uid).where('isRead', isEqualTo: false).snapshots().map((q) => q.size);
 
   @override
-  Future<void> markRead(String uid, String notificationId) => throw UnimplementedError('FR-NOTIF-02');
+  Future<void> markRead(String uid, String notificationId) =>
+      guard(() => fs.notifications(uid).doc(notificationId).update({'isRead': true}));
 
   @override
-  Future<void> markAllRead(String uid) => throw UnimplementedError('FR-NOTIF-02');
+  Future<void> markAllRead(String uid) => guard(() async {
+        final q = await fs.notifications(uid).where('isRead', isEqualTo: false).get();
+        if (q.docs.isEmpty) return;
+        final b = fs.batch();
+        for (final d in q.docs) {
+          b.update(d.reference, {'isRead': true});
+        }
+        await b.commit();
+      });
 
   @override
-  Future<void> delete(String uid, String notificationId) => throw UnimplementedError('FR-NOTIF-01');
+  Future<void> delete(String uid, String notificationId) =>
+      guard(() => fs.notifications(uid).doc(notificationId).delete());
 
   @override
-  Future<void> send(String toUid, AppNotification notification) => throw UnimplementedError('FR-NOTIF-04');
+  Future<void> send(String toUid, AppNotification notification) =>
+      guard(() => fs.notifications(toUid).add(notification.toMap()));
 }
 
 final notificationRepositoryProvider = Provider<NotificationRepository>(

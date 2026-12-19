@@ -1,4 +1,4 @@
-// İSKELET – metot gövdeleri ilgili prompt'ta yazılacak.
+// Kısmen uygulandı: okuma (prompts/09). Kalan: saveAchievement → prompts/10
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/models.dart';
@@ -23,10 +23,12 @@ class FirestoreAchievementRepository implements AchievementRepository {
   final FirestoreService fs;
 
   @override
-  Stream<List<Achievement>> watchAchievements() => throw UnimplementedError('FR-REWARD-07');
+  Stream<List<Achievement>> watchAchievements() =>
+      fs.achievements.snapshots().map((q) => q.docs.map(Achievement.fromDoc).toList());
 
   @override
-  Stream<List<UserAchievement>> watchUserAchievements(String uid) => throw UnimplementedError('FR-SOCIAL-02');
+  Stream<List<UserAchievement>> watchUserAchievements(String uid) =>
+      fs.userAchievements(uid).snapshots().map((q) => q.docs.map(UserAchievement.fromDoc).toList());
 
   @override
   Future<void> saveAchievement(Achievement achievement) => throw UnimplementedError('FR-ADMIN-07');

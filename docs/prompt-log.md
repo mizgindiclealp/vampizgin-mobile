@@ -194,4 +194,19 @@
 - **Test sonucu:** 2 lint düzeltildi (`sum` adı – Firestore'daki `sum` sınıfı; `use_null_aware_elements`). Botlarla oyun oynandı, MVP oylandı, ödüller dağıtıldı, oda otomatik yeniden açıldı ve lobiye dönüldü.
 - **Commit:** `feat(cards): MVP, ödül dağıtımı, kart açma ve albüm (prompts/08-card-rewards.md)`
 
-<!-- Sonraki kayıt P-013: prompts/09-social.md -->
+### P-013 · 2026-12-19 · prompts/09-social.md
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** modules/social, 04-database-design (§4.1, 4.20–4.24), 05-ui-ux-guidelines (S18–S25)
+- **Amaç:** Profil, sosyal özellikler, bildirimler ve ayarlar.
+- **Üretilen / değişen dosyalar:**
+  - Repository'ler: `user` (profil, ayarlar, kullanıcı adı arama), `stats` (liderlik, geçmiş, aktif sezon), `social` (arkadaşlık + bildirim), `notification`, `report` (şikâyet), `achievement` (okuma), `auth` (şifre değiştirme)
+  - `lib/providers/social_providers.dart`
+  - `lib/screens/social/` – S18 profil, S19 profil düzenle, S20 geçmiş + S21 detay + S22 liderlik (`history_screen.dart`), S23 arkadaşlar, S24 bildirimler, S25 ayarlar, şikâyet penceresi
+  - `app.dart` (tema ayarı), `home_screen.dart` (okunmamış bildirim rozeti), `app_router.dart`
+  - `firestore.rules` (arkadaşlık okuma, `userIds.size() == 2`) + 1 kural testi
+- **İnceleme notları / kararlar:** modules/social §4.1
+- **Doküman güncellemesi:** modules/social §4.1
+- **Test sonucu:** analyze temiz, tüm testler geçti, kural testleri 22/22; deploy edildi, iki emülatörle arkadaşlık ve bildirim akışı denendi.
+- **Commit:** `feat(social): profil, geçmiş, liderlik, arkadaşlar, bildirimler, ayarlar (prompts/09-social.md)`
+
+<!-- Sonraki kayıt P-014: prompts/10-admin.md -->

@@ -1,6 +1,7 @@
-// İSKELET – metot gövdeleri ilgili prompt'ta yazılacak.
+// Kısmen uygulandı: createReport (prompts/09). Kalanlar: prompts/10
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/errors/app_exception.dart';
 import '../models/models.dart';
 import '../services/firestore_service.dart';
 
@@ -29,7 +30,7 @@ class FirestoreReportRepository implements ReportRepository {
   final FirestoreService fs;
 
   @override
-  Future<void> createReport(Report report) => throw UnimplementedError('FR-SOCIAL-07');
+  Future<void> createReport(Report report) => guard(() => fs.reports.add(report.toMap()));
 
   @override
   Stream<List<Report>> watchReports(ReportStatus status) => throw UnimplementedError('FR-ADMIN-08');

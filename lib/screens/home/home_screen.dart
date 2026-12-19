@@ -9,6 +9,7 @@ import '../../game_engine/level_calculator.dart';
 import '../../models/models.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/room_providers.dart';
+import '../../providers/social_providers.dart';
 import '../../widgets/common/avatar_circle.dart';
 import '../../widgets/state_views/empty_view.dart';
 import '../../widgets/state_views/error_view.dart';
@@ -41,7 +42,11 @@ class HomeScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Bildirimler',
-            icon: const Icon(Icons.notifications_outlined),
+            icon: Badge(
+              isLabelVisible: (ref.watch(unreadCountProvider).value ?? 0) > 0,
+              label: Text('${ref.watch(unreadCountProvider).value ?? 0}'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
             onPressed: () => context.push(AppRoute.notifications.path),
           ),
         ],

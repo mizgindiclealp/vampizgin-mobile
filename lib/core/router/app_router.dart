@@ -23,6 +23,12 @@ import '../../screens/rewards/result_screen.dart';
 import '../../screens/rewards/rewards_screen.dart';
 import '../../screens/room/lobby_screen.dart';
 import '../../screens/shell/main_shell.dart';
+import '../../screens/social/edit_profile_screen.dart';
+import '../../screens/social/friends_screen.dart';
+import '../../screens/social/history_screen.dart';
+import '../../screens/social/notifications_screen.dart';
+import '../../screens/social/profile_screen.dart';
+import '../../screens/social/settings_screen.dart';
 import '../constants/strings.dart';
 import '../permissions/app_permission.dart';
 import 'app_routes.dart';
@@ -105,13 +111,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           builder: (_, _) => const RulesScreen()),
       GoRoute(path: AppRoute.cardDetail.path, name: AppRoute.cardDetail.name,
           builder: (_, state) => CardDetailScreen(cardId: state.pathParameters['cardId']!)),
+      GoRoute(path: AppRoute.profileEdit.path, name: AppRoute.profileEdit.name,
+          builder: (_, _) => const EditProfileScreen()),
+      GoRoute(path: AppRoute.history.path, name: AppRoute.history.name,
+          builder: (_, _) => const HistoryScreen()),
+      GoRoute(path: AppRoute.historyDetail.path, name: AppRoute.historyDetail.name,
+          builder: (_, state) => HistoryDetailScreen(gameId: state.pathParameters['gameId']!)),
+      GoRoute(path: AppRoute.friends.path, name: AppRoute.friends.name,
+          builder: (_, _) => const FriendsScreen()),
+      GoRoute(path: AppRoute.notifications.path, name: AppRoute.notifications.name,
+          builder: (_, _) => const NotificationsScreen()),
+      GoRoute(path: AppRoute.settings.path, name: AppRoute.settings.name,
+          builder: (_, _) => const SettingsScreen()),
       for (final r in [
-        AppRoute.profileEdit,
-        AppRoute.history,
-        AppRoute.historyDetail,
-        AppRoute.friends,
-        AppRoute.notifications,
-        AppRoute.settings,
         AppRoute.admin,
         AppRoute.adminUsers,
         AppRoute.adminCards,
@@ -140,10 +152,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             GoRoute(path: AppRoute.cards.path, name: AppRoute.cards.name,
                 builder: (_, _) => const AlbumScreen()),
           ]),
-          StatefulShellBranch(routes: [_placeholderRoute(AppRoute.leaderboard)]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: AppRoute.leaderboard.path, name: AppRoute.leaderboard.name,
+                builder: (_, _) => LeaderboardScreen(
+                      leading: IconButton(
+                        tooltip: 'Menü',
+                        icon: const Icon(Icons.menu_rounded),
+                        onPressed: () => shellScaffoldKey.currentState?.openDrawer(),
+                      ),
+                    )),
+          ]),
           StatefulShellBranch(
             initialLocation: AppRoute.profile.demo, // /profile/me
-            routes: [_placeholderRoute(AppRoute.profile)],
+            routes: [
+              GoRoute(path: AppRoute.profile.path, name: AppRoute.profile.name,
+                  builder: (_, state) => ProfileScreen(uid: state.pathParameters['uid']!)),
+            ],
           ),
         ],
       ),

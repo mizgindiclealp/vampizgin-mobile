@@ -198,6 +198,15 @@ describe('Ek senaryolar', () => {
     await assertSucceeds(setDoc(doc(as('narrator'), 'users/p1/cards', 'blood_moon'), { cardId: 'blood_moon', count: 1, lastGameId: 'g1' }));
   });
 
+  test('Arkadaşlık: taraf, henüz olmayan dokümanı kontrol edebilir; üçüncü kişi okuyamaz', async () => {
+    await assertSucceeds(getDoc(doc(as('p1'), 'friendships', 'p1_p2')));
+    await assertSucceeds(setDoc(doc(as('p1'), 'friendships', 'p1_p2'), { userIds: ['p1', 'p2'], requesterId: 'p1', status: 'pending' }));
+    await assertFails(getDoc(doc(as('p3'), 'friendships', 'p1_p2')));
+    // İsteği gönderen kabul edemez, alan kabul eder
+    await assertFails(updateDoc(doc(as('p1'), 'friendships', 'p1_p2'), { status: 'accepted' }));
+    await assertSucceeds(updateDoc(doc(as('p2'), 'friendships', 'p1_p2'), { status: 'accepted' }));
+  });
+
   test('Dolu odaya katılınamaz', async () => {
     await env.withSecurityRulesDisabled((ctx) =>
       setDoc(doc(ctx.firestore(), 'rooms', 'full'), { narratorId: 'narrator', status: 'open', memberCount: 5, settings: { maxPlayers: 5 } }));
