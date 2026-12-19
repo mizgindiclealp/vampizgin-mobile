@@ -12,9 +12,11 @@ Sen deneyimli bir Flutter + Firebase geliştiricisisin. Vampizgin projesinde PDD
 [dosya içerikleri]
 
 # GÖREV
-1. lib/models/: 04-database-design.md §4'teki 25 koleksiyonun her biri için freezed + json_serializable
-   model yaz. Alan adları ve tipleri dokümanla BİREBİR aynı olmalı.
-   - Timestamp ↔ DateTime için TimestampConverter.
+1. tool/gen_models.py: 04-database-design.md §4'teki 25 koleksiyonun şemasını tanımlayan ve
+   lib/models/ altına Dart modellerini (fromMap/fromDoc/toMap/copyWith) üreten bir Python betiği yaz.
+   (Not: İlk taslakta freezed planlanmıştı; sürüm riski nedeniyle üretici betiğe geçildi – 03 §4 madde 3.)
+   Alan adları ve tipleri dokümanla BİREBİR aynı olmalı.
+   - Timestamp ↔ DateTime dönüşümü; null sunucu zamanı → FieldValue.serverTimestamp().
    - String enum alanları için Dart enum'ları (SystemRole, UserStatus, RoomStatus, GameStatus,
      GamePhase, Team, NightActionType, Rarity, AwardRule, ReportStatus, NotificationType ...)
      ve @JsonValue ile Firestore'daki string değerler.
@@ -35,10 +37,10 @@ Sen deneyimli bir Flutter + Firebase geliştiricisisin. Vampizgin projesinde PDD
 - Repository'ler services katmanını kullanır; Firebase SDK'yı yalnızca services ve repositories kullanır.
 
 # ÇIKTI
-Dosyalar + `dart run build_runner build --delete-conflicting-outputs` komutu.
+Dosyalar + `python tool/gen_models.py` komutu.
 
 # KABUL KRİTERLERİ
-- build_runner hatasız, `flutter analyze` uyarısız.
+- `python tool/gen_models.py` hatasız, `flutter analyze` uyarısız.
 - 25 model var; her model için toJson/fromJson round-trip birim testi (test/models/).
-- Seed fonksiyonu Firebase Emulator'da çalışınca tüm koleksiyonlar dokümandaki değerlerle oluşur.
+- Seed verisi dokümanlarla tutarlı (test/seed_data_test.dart). Firestore'a yazma Prompt 03'teki kurallar yayımlandıktan sonra admin hesabıyla yapılır.
 ```

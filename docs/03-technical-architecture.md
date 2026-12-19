@@ -41,14 +41,14 @@
 | Veritabanı | `cloud_firestore` | |
 | State yönetimi | `flutter_riverpod`, `riverpod_annotation` | Kod üretimi opsiyonel |
 | Navigasyon | `go_router` | Rol bazlı yönlendirme (redirect) |
-| Modeller | `freezed`, `json_serializable` | Değişmez modeller |
+| Modeller | **`tool/gen_models.py`** (paket yok) | Değişmez modeller şemadan üretilir. freezed/build_runner bilinçli olarak kullanılmadı (bkz. §4 madde 3) |
 | Yerel ayarlar | `shared_preferences` | Tema, ses ayarları |
 | Animasyon | `flutter_animate` | Kart açma, faz geçişleri |
 | Grafik | `fl_chart` | Profil ve yönetim istatistikleri |
 | Font | `google_fonts` | Cinzel, Inter. **Sürüm < 9.0.0** (9.x `material_ui` paketine geçti, Flutter 3.47 ile uyumsuz) |
 | QR | `qr_flutter` | Oda kodu QR (opsiyonel) |
 | Ses | `audioplayers` | Gece/sabah efektleri (opsiyonel) |
-| Test | `flutter_test`, `mocktail`, `fake_cloud_firestore` | |
+| Test | `flutter_test`, `mocktail`, `fake_cloud_firestore` | mocktail ve fake_cloud_firestore ihtiyaç olduğunda (Prompt 06+) eklenecek |
 
 > Kart görselleri **Flutter asset** olarak uygulamaya gömülür (`assets/cards/`). Firebase Storage kullanılmaz (yeni projelerde Blaze planı gerektirir). Kart dokümanı `imageAsset` alanında asset yolunu tutar.
 
@@ -104,7 +104,10 @@ assets/
 
 1. **Katman kuralı:** `screens` → `providers` → `repositories` → `services`. Ekranlar Firebase SDK'yı **doğrudan çağıramaz**.
 2. **game_engine saf Dart'tır:** `package:flutter` veya `package:cloud_firestore` import edemez. Girdi/çıktı düz modellerdir; böylece birim testi kolaydır.
-3. **Modeller:** Her Firestore koleksiyonu için bir `freezed` model; `fromJson/toJson`, `Timestamp` dönüştürücü.
+3. **Modeller:** Her Firestore koleksiyonu için bir değişmez (immutable) model: `fromMap`, `fromDoc`, `toMap`, `copyWith`. Modeller **elle yazılmaz**; şema `tool/gen_models.py` içinde tanımlıdır ve `python tool/gen_models.py` ile `lib/models/` altına üretilir. Şema değişince önce `04-database-design.md`, sonra üretici betik güncellenir.
+   - *Karar gerekçesi (2026-12-19):* freezed + build_runner ek paket sürüm uyumsuzluğu riski taşır (google_fonts 9.x'te yaşandı) ve her değişiklikte kod üretim adımı gerektirir. Python üretici sıfır bağımlılıklıdır ve aynı şemadan gidiş-dönüş testlerini de üretir.
+   - Sunucu zamanı alanları (`createdAt`, `updatedAt` vb.) modelde `null` ise `toMap` `FieldValue.serverTimestamp()` yazar.
+   - Bilinmeyen enum değerleri çökme yerine varsayılan değere düşer.
 4. **Koleksiyon adları** yalnızca `core/constants/collections.dart` içinde sabit olarak tanımlanır. Kodda string olarak yazılmaz.
 5. **Hata yönetimi:** Repository'ler Firebase hatalarını `AppException`'a çevirir. UI'da kullanıcıya Türkçe, anlaşılır mesaj gösterilir.
 6. **Asenkron durum:** Riverpod `AsyncValue` kullanılır; her ekranda `.when(data, loading, error)` ile üç durum ele alınır. Liste boşsa `EmptyView` gösterilir.

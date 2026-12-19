@@ -31,4 +31,10 @@ enum Rarity {
   /// Kullanıcıya gösterilen ad (renk tek başına anlam taşımaz – erişilebilirlik).
   final String label;
   final Color color;
+
+  /// Firestore'da saklanan değer (common | rare | epic | legendary).
+  String get value => name;
+
+  static Rarity fromValue(String? v, [Rarity fallback = Rarity.common]) =>
+      values.firstWhere((e) => e.value == v, orElse: () => fallback);
 }

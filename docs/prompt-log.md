@@ -68,4 +68,24 @@
 - **Test sonucu:** `flutter run` başarılı; koyu tema, Cinzel başlıklar, 4 sekmeli alt navigasyon çalışıyor.
 - **Commit:** `feat(core): proje iskeleti, tema ve 32 rota (prompts/01-project-setup.md)`
 
-<!-- Sonraki kayıt P-006: prompts/02-models-and-database.md -->
+### P-006 · 2026-12-19 · prompts/02-models-and-database.md
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** 03-technical-architecture, 04-database-design, 06-authentication-authorization (§2), 07-game-rules (§3, §7, §8)
+- **Amaç:** 25 koleksiyonun modelleri, Firestore servis katmanı, repository iskeletleri, hata tipi ve seed verisi.
+- **Üretilen / değişen dosyalar:**
+  - `tool/gen_models.py` → `lib/models/` (25 model + 2 gömülü tip + 21 enum + barrel), `test/models/models_test.dart`
+  - `lib/core/errors/app_exception.dart` (Firebase hata kodları → Türkçe mesaj, `guard()` yardımcı)
+  - `lib/services/firestore_service.dart` (25 koleksiyon yolu), `lib/services/seed_service.dart`
+  - `lib/repositories/*.dart` – 10 repository arayüzü + Firestore iskeleti (gövdeler `UnimplementedError('FR-…')`)
+  - `lib/core/seed/seed_data.dart` – 5 rol, 17 yetki, 11 karakter rolü, 1 set + 13 kart, 6 başarım, 1 sezon, unvanlar
+  - `test/seed_data_test.dart`
+  - `lib/core/theme/app_colors.dart` – `Rarity.value/fromValue`
+- **İnceleme notları / kararlar:**
+  - **freezed yerine üretici betik:** google_fonts'taki sürüm uyumsuzluğu tekrar yaşanmasın, build_runner adımı olmasın diye. Doküman (03 §2, §4.3) ve prompts/02 güncellendi.
+  - Flutter'daki `Card` widget'ıyla çakışmasın diye kart modeli `GameCard`; motorla karışmasın diye karakter rolü modeli `GameRole`.
+  - Seed'in Firestore'a yazılması için admin'in kurallarda `roles` dokümanı olmadan da yetkili olması gerekir (tavuk-yumurta) → Prompt 03'te `isAdmin()` istisnası eklenecek.
+- **Doküman güncellemesi:** 03-technical-architecture §2, §4.3; prompts/02-models-and-database.md
+- **Test sonucu:** (Mizgin çalıştıracak) `flutter analyze`, `flutter test`
+- **Commit:** `feat(data): 25 model, repository iskeletleri ve seed verisi (prompts/02-models-and-database.md)`
+
+<!-- Sonraki kayıt P-007: prompts/03-security-rules.md -->
