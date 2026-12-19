@@ -139,4 +139,23 @@
 - **Test sonucu:** `flutter analyze` temiz, `flutter test test/game_engine` – tüm testler ilk çalıştırmada geçti.
 - **Commit:** `feat(engine): saf Dart oyun motoru ve kural testleri (prompts/05-game-engine-core.md)`
 
-<!-- Sonraki kayıt P-010: prompts/06-room-lobby.md -->
+### P-010 · 2026-12-19 · prompts/06-room-lobby.md
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** modules/room-lobby, 07-game-rules §2, 04-database-design §4.5–4.7, 05-ui-ux-guidelines (S05–S08), 06 §2.4
+- **Amaç:** Gerçek ana sayfa, oda kurma, kodla katılma, canlı lobi ve oyunu başlatma.
+- **Üretilen / değişen dosyalar:**
+  - `lib/repositories/room_repository.dart` (tamamı; katılma/ayrılma transaction ile), `game_repository.dart` (startGame – tek batch, watchGame), `card_repository.dart` (watchGameRoles), `stats_repository.dart` (watchStats), `engine_mappers.dart` (model ↔ motor)
+  - `lib/core/utils/room_code.dart` + `test/room_code_test.dart`
+  - `lib/providers/room_providers.dart`
+  - `lib/screens/home/home_screen.dart` (S05), `lib/screens/room/{create_room,join_room,lobby}_screen.dart` (S06–S08), `room_actions.dart`
+  - `lib/core/router/app_router.dart` (gerçek ekranlar)
+  - `firestore.rules` + `test_rules/rules.test.mjs` – admin'e özel test botları
+- **İnceleme notları / kararlar:**
+  - Tek kişiyle test edilebilmesi için admin'e özel **test botları** eklendi (kurallar + testler ile sınırlandırıldı).
+  - Oyun başlatma, motorun `RoleDistributor`'ını kullanır; kurallar arayüzde de (`validate`) gösterilir.
+  - "Tek odada üyelik" kuralı ertelendi (modules/room-lobby §4.1).
+- **Doküman güncellemesi:** 06 §4.1, modules/room-lobby §4.1
+- **Test sonucu:** (Mizgin çalıştıracak)
+- **Commit:** `feat(room): ana sayfa, oda kurma/katılma, lobi ve test botları (prompts/06-room-lobby.md)`
+
+<!-- Sonraki kayıt P-011: prompts/07-game-screens.md -->

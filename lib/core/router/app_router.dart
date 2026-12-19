@@ -9,7 +9,11 @@ import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
 import '../../screens/dev/dev_screen_index.dart';
+import '../../screens/home/home_screen.dart';
 import '../../screens/placeholder_screen.dart';
+import '../../screens/room/create_room_screen.dart';
+import '../../screens/room/join_room_screen.dart';
+import '../../screens/room/lobby_screen.dart';
 import '../../screens/shell/main_shell.dart';
 import '../constants/strings.dart';
 import '../permissions/app_permission.dart';
@@ -73,10 +77,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       // DİKKAT: Sıra önemli. Sabit yollar (/room/create, /profile/edit)
       // parametreli yollardan (/room/:roomId, /profile/:uid) ÖNCE gelmeli.
+      GoRoute(path: AppRoute.roomCreate.path, name: AppRoute.roomCreate.name,
+          builder: (_, _) => const CreateRoomScreen()),
+      GoRoute(path: AppRoute.roomJoin.path, name: AppRoute.roomJoin.name,
+          builder: (_, _) => const JoinRoomScreen()),
+      GoRoute(path: AppRoute.lobby.path, name: AppRoute.lobby.name,
+          builder: (_, state) => LobbyScreen(roomId: state.pathParameters['roomId']!)),
       for (final r in [
-        AppRoute.roomCreate,
-        AppRoute.roomJoin,
-        AppRoute.lobby,
         AppRoute.roleReveal,
         AppRoute.narrator,
         AppRoute.gameResult,
@@ -110,7 +117,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, navigationShell) =>
             MainShell(navigationShell: navigationShell),
         branches: [
-          StatefulShellBranch(routes: [_placeholderRoute(AppRoute.home)]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: AppRoute.home.path, name: AppRoute.home.name,
+                builder: (_, _) => const HomeScreen()),
+          ]),
           StatefulShellBranch(routes: [_placeholderRoute(AppRoute.cards)]),
           StatefulShellBranch(routes: [_placeholderRoute(AppRoute.leaderboard)]),
           StatefulShellBranch(

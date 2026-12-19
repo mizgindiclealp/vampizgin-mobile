@@ -137,6 +137,10 @@ Kritik kurallar:
 4. `moderation_logs` yalnızca eklenebilir; güncellenemez, silinemez.
 5. Kart/rol/başarım içeriğini yalnızca ilgili yetkiye sahip kullanıcılar yazabilir.
 
+## 4.1 Geliştirme: Test Botları
+
+Oyunu tek kişiyle test edebilmek için **yalnızca admin** olan bir anlatıcı lobiye `bot_1`, `bot_2`… kimlikli sahte oyuncular ekleyebilir ve oyun sırasında onlar adına gece aksiyonu / oy / MVP oyu gönderebilir (`isBotId`, `isBotDriver` kuralları). Gerçek kullanıcılar adına hamle yapılamaz; admin olmayan anlatıcı bot ekleyemez (test_rules: "Test botları"). Teslim öncesi bu istisna kaldırılabilir veya admin'e özel bırakılabilir.
+
 ## 5. Bilinen Sınırlamalar ve Önlemler
 
 | Sınırlama | Açıklama | Önlem |

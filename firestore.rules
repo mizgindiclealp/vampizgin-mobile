@@ -37,6 +37,13 @@ service cloud.firestore {
     function phaseIs(gid, p) { return game(gid).phase == p; }
     function secret(gid) { return get(/databases/$(database)/documents/games/$(gid)/secrets/$(uid())).data; }
 
+    // GELİŞTİRME – Test botları: kimliği bot_ ile başlayan sahte oyuncular.
+    // Yalnızca ADMIN olan anlatıcı bot ekleyebilir ve botlar adına hamle yapabilir.
+    function isBotId(id) { return id is string && id.matches('bot_[0-9]+'); }
+    function isBotDriver(gid, botId) {
+      return isAdmin() && isNarrator(gid) && isBotId(botId) && botId in game(gid).aliveIds;
+    }
+
     function changedOnly(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
@@ -131,6 +138,9 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/rooms/$(roomId)).data.status == 'open'
           && get(/databases/$(database)/documents/rooms/$(roomId)).data.memberCount
              < get(/databases/$(database)/documents/rooms/$(roomId)).data.settings.maxPlayers;
+        // Test botu: yalnızca admin anlatıcı
+        allow create: if isAdmin() && isBotId(memberId)
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.narratorId == uid();
         allow update: if signedIn() && memberId == uid() && changedOnly(['isReady']);
         // Anlatıcı oyun bitince herkesin hazır durumunu sıfırlayabilir
         allow update: if signedIn()
@@ -170,10 +180,10 @@ service cloud.firestore {
       match /night_actions/{actionId} {
         allow read: if isNarrator(gameId)
           || (signedIn() && resource.data.actorId == uid());
-        allow create, update: if isAlive(gameId)
+        allow create, update: if (isAlive(gameId) && request.resource.data.actorId == uid()
+            || isBotDriver(gameId, request.resource.data.actorId))
           && (phaseIs(gameId, 'night') || phaseIs(gameId, 'morning')) // morning: Avcı atışı
-          && request.resource.data.actorId == uid()
-          && actionId == string(request.resource.data.dayNumber) + '_' + uid()
+          && actionId == string(request.resource.data.dayNumber) + '_' + request.resource.data.actorId
           && (request.resource.data.get('text', null) == null
               || request.resource.data.text.size() <= 200);
         allow delete: if false;
@@ -182,9 +192,10 @@ service cloud.firestore {
       match /votes/{voteId} {
         allow read: if isNarrator(gameId)
           || (signedIn() && resource.data.voterId == uid());
-        allow create, update: if isAlive(gameId) && phaseIs(gameId, 'voting')
-          && request.resource.data.voterId == uid()
-          && voteId == string(request.resource.data.dayNumber) + '_' + uid();
+        allow create, update: if (isAlive(gameId) && request.resource.data.voterId == uid()
+            || isBotDriver(gameId, request.resource.data.voterId))
+          && phaseIs(gameId, 'voting')
+          && voteId == string(request.resource.data.dayNumber) + '_' + request.resource.data.voterId;
         allow delete: if false;
       }
 
@@ -213,9 +224,11 @@ service cloud.firestore {
 
       match /mvp_votes/{voterId} {
         allow read: if isNarrator(gameId) || (signedIn() && voterId == uid());
-        allow create: if isPlayer(gameId) && phaseIs(gameId, 'mvp_voting')
-          && voterId == uid() && request.resource.data.voterId == uid()
-          && request.resource.data.targetId != uid();
+        allow create: if phaseIs(gameId, 'mvp_voting')
+          && request.resource.data.voterId == voterId
+          && request.resource.data.targetId != voterId
+          && ((isPlayer(gameId) && voterId == uid())
+              || (isAdmin() && isNarrator(gameId) && isBotId(voterId) && voterId in game(gameId).playerIds));
         allow update, delete: if false;
       }
     }

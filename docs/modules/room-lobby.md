@@ -34,6 +34,11 @@ Oyuncuların ana sayfadan oda kurması veya koda göre odaya katılması, lobide
 8. Oyun bitince oda `status: 'open'` olur, üyelerin `isReady` değeri sıfırlanır.
 9. Anlatıcı lobiden çıkarsa oda `closed` olur ve üyelere "Anlatıcı odayı kapattı" gösterilir.
 
+### 4.1 Uygulama notları (P-010)
+- "Kullanıcı aynı anda tek odada" kuralı ilk sürümde zorunlu tutulmadı (collection group sorgusu + ek kural gerektirir); ana sayfada anlatıcının açık odası "Odan açık – Lobiye dön" kartıyla gösterilir.
+- Admin anlatıcı lobiye **test botu** ekleyebilir (docs/06 §4.1). Botlar hazır olarak katılır.
+- Oyun başlatıldığında `roleCounts` rol anahtarına göre (ör. `{vampire: 2, doctor: 1, villager: 5}`) yazılır.
+
 ## 5. Backend İletişimi
 `RoomRepository`: `createRoom`, `findOpenRoomByCode`, `joinRoom` (member create + memberCount increment, transaction), `leaveRoom`, `setReady`, `kickMember`, `watchRoom`, `watchMembers`, `watchPublicRooms`, `closeRoom`.
 `GameRepository.startGame(room, members, gameRoles)`.

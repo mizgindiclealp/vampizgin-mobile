@@ -1,4 +1,4 @@
-// İSKELET – metot gövdeleri ilgili prompt'ta yazılacak.
+// Kısmen uygulandı: watchGameRoles (prompts/06). Kalanlar: prompts/08, 10
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/models.dart';
@@ -62,7 +62,11 @@ class FirestoreCardRepository implements CardRepository {
   Future<void> saveSet(CardSet set) => throw UnimplementedError('FR-ADMIN-05');
 
   @override
-  Stream<List<GameRole>> watchGameRoles({bool includeInactive = false}) => throw UnimplementedError('FR-ADMIN-06');
+  Stream<List<GameRole>> watchGameRoles({bool includeInactive = false}) =>
+      fs.gameRoles.snapshots().map((q) => [
+            for (final d in q.docs)
+              if (includeInactive || (d.data()['isActive'] as bool? ?? true)) GameRole.fromDoc(d),
+          ]);
 
   @override
   Future<void> saveGameRole(GameRole role) => throw UnimplementedError('FR-ADMIN-06');

@@ -131,6 +131,29 @@ describe('Yetkilendirme senaryoları (docs/06 §6)', () => {
   });
 });
 
+describe('Test botları (yalnızca admin anlatıcı)', () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'rooms', 'adminRoom'), { narratorId: 'admin1', status: 'open', memberCount: 0, settings: { maxPlayers: 12 } });
+      await setDoc(doc(db, 'rooms', 'playerRoom'), { narratorId: 'p1', status: 'open', memberCount: 0, settings: { maxPlayers: 12 } });
+      await setDoc(doc(db, 'games', 'gb'), { roomId: 'adminRoom', narratorId: 'admin1', status: 'active', phase: 'voting', dayNumber: 1,
+        playerIds: ['bot_1', 'p2'], aliveIds: ['bot_1', 'p2'] });
+    });
+  });
+
+  test('Admin anlatıcı bot ekler; oyuncu anlatıcı ekleyemez', async () => {
+    await assertSucceeds(setDoc(doc(as('admin1'), 'rooms/adminRoom/members', 'bot_1'), { uid: 'bot_1', isReady: true }));
+    await assertFails(setDoc(doc(as('p1'), 'rooms/playerRoom/members', 'bot_1'), { uid: 'bot_1', isReady: true }));
+    await assertFails(setDoc(doc(as('admin1'), 'rooms/adminRoom/members', 'p5'), { uid: 'p5', isReady: true }));
+  });
+
+  test('Admin anlatıcı bot adına oy verir; gerçek oyuncu adına veremez', async () => {
+    await assertSucceeds(setDoc(doc(as('admin1'), 'games/gb/votes', '1_bot_1'), { dayNumber: 1, voterId: 'bot_1', targetId: 'p2' }));
+    await assertFails(setDoc(doc(as('admin1'), 'games/gb/votes', '1_p2'), { dayNumber: 1, voterId: 'p2', targetId: 'bot_1' }));
+  });
+});
+
 describe('Ek senaryolar', () => {
   test('Admin, roles dokümanı yokken seed yazabilir', async () => {
     await assertSucceeds(setDoc(doc(as('admin1'), 'roles', 'admin'), { permissions: ['role.manage'] }));

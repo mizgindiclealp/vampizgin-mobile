@@ -1,4 +1,4 @@
-// İSKELET – metot gövdeleri ilgili prompt'ta yazılacak.
+// Kısmen uygulandı: watchStats (prompts/06). Kalanlar: prompts/09, 10
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/models.dart';
@@ -32,7 +32,8 @@ class FirestoreStatsRepository implements StatsRepository {
   final FirestoreService fs;
 
   @override
-  Stream<UserStats?> watchStats(String uid) => throw UnimplementedError('FR-SOCIAL-02');
+  Stream<UserStats?> watchStats(String uid) =>
+      fs.userStats.doc(uid).snapshots().map((d) => d.exists ? UserStats.fromDoc(d) : null);
 
   @override
   Future<List<UserStats>> leaderboard({required String orderBy, String? seasonId, int limit = 50}) => throw UnimplementedError('FR-SOCIAL-04');
