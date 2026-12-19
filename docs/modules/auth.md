@@ -27,11 +27,13 @@ Kullanıcıların kayıt olması, giriş/çıkış yapması, oturumun korunması
 | password | ≥8, en az 1 harf + 1 rakam | "Şifre en az 8 karakter, bir harf ve bir rakam içermeli" |
 | passwordConfirm | password ile aynı | "Şifreler eşleşmiyor" |
 
-Kayıt sırası:
-1. Kullanıcı adı benzersizlik sorgusu.
-2. `createUserWithEmailAndPassword`.
-3. Batch: `users/{uid}` (`role: 'player'`, `status: 'active'`) + `user_stats/{uid}` (xp 0, level 1, title "Acemi Köylü", aktif sezon).
-4. 3. adım başarısız olursa Auth kullanıcısı silinir ve hata gösterilir.
+Kayıt sırası (P-008'de güncellendi):
+1. `createUserWithEmailAndPassword`.
+2. Kullanıcı adı benzersizlik sorgusu. *(Kurallar `users` okumayı yalnızca oturum açmış kullanıcıya izin verdiği için sorgu hesap oluşturulduktan sonra yapılır.)*
+3. Batch: `users/{uid}` (`role: 'player'`, `status: 'active'`) + `user_stats/{uid}` (xp 0, level 1, title "Acemi Köylü").
+4. 2. veya 3. adım başarısız olursa Auth kullanıcısı silinir ve hata gösterilir ("Bu kullanıcı adı alınmış").
+
+Avatarlar görsel dosyası gerektirmeyen 8 emoji avatardır (`lib/widgets/common/avatar_circle.dart`, `avatar_1` … `avatar_8`).
 
 ## 5. Backend İletişimi
 | İşlem | Servis | Repository metodu |

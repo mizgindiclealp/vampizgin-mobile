@@ -1,4 +1,4 @@
-// İSKELET – metot gövdeleri ilgili prompt'ta yazılacak.
+// Kısmen uygulandı (prompts/04-auth.md). Kalanlar: prompts/10-admin.md
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/models.dart';
@@ -29,7 +29,8 @@ class FirestoreRoleRepository implements RoleRepository {
   final FirestoreService fs;
 
   @override
-  Stream<RoleDef?> watchRole(String roleId) => throw UnimplementedError('FR-ADMIN-03');
+  Stream<RoleDef?> watchRole(String roleId) =>
+      fs.roles.doc(roleId).snapshots().map((d) => d.exists ? RoleDef.fromDoc(d) : null);
 
   @override
   Stream<List<RoleDef>> watchRoles() => throw UnimplementedError('FR-ADMIN-03');

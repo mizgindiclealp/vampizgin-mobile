@@ -102,4 +102,27 @@
 - **Test sonucu:** (Mizgin çalıştıracak) emülatörde kural testleri, `firebase deploy --only firestore`
 - **Commit:** `feat(security): Firestore kuralları, indeksler ve kural testleri (prompts/03-security-rules.md)`
 
-<!-- Sonraki kayıt P-008: prompts/04-auth.md -->
+### P-008 · 2026-12-19 · prompts/04-auth.md
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** modules/auth.md, 06-authentication-authorization, 05-ui-ux-guidelines, 03-technical-architecture
+- **Amaç:** Kayıt/giriş/çıkış/şifre sıfırlama, oturum yönetimi, rol bazlı rota ve menü koruması.
+- **Üretilen / değişen dosyalar:**
+  - `lib/repositories/auth_repository.dart` (yeni), `user_repository.dart` (watchUser, getUser, isUsernameTaken), `role_repository.dart` (watchRole)
+  - `lib/providers/auth_providers.dart` – authState, currentUser, currentPermissions, hasPermission
+  - `lib/core/permissions/app_permission.dart` – 17 yetki enum'u
+  - `lib/core/utils/validators.dart` + `test/validators_test.dart`
+  - `lib/screens/auth/` – S01 Splash, S02 Giriş, S03 Kayıt (8 emoji avatar), S04 Şifremi Unuttum, ortak `AuthScaffold`
+  - `lib/widgets/common/avatar_circle.dart`
+  - `lib/core/router/app_router.dart` – `redirect` + `refreshListenable`; rota→yetki tablosu; askı kontrolü; reddedilince SnackBar
+  - `lib/screens/shell/main_shell.dart` – yan menü (yetkiye göre yönetim bağlantıları, çıkış), askı uyarı şeridi
+  - `lib/screens/dev/dev_screen_index.dart` – admin için "Başlangıç verisini yükle" (geçici; S27'ye taşınacak)
+- **İnceleme notları / kararlar:**
+  - Kayıt sırası değişti: kullanıcı adı sorgusu kurallar gereği oturum açıldıktan sonra yapılabiliyor (modules/auth.md güncellendi).
+  - İstemci yetki mantığı kurallarla aynı: admin her yetkiye sahip, askıdaki kullanıcı hiçbirine.
+  - Seed yüklenmeden önce `roles` olmadığı için player'ın yetkisi boş görünür (oda butonları gizli) – backend ile tutarlı.
+- **Doküman güncellemesi:** modules/auth.md §4
+- **Test sonucu:** `flutter analyze` temiz (1 lint düzeltildi: `use_null_aware_elements`), `flutter test` geçti. Kayıt → ana sayfa çalıştı. Console'dan `role: admin` yapıldı, Ekran Haritası'ndan seed yüklendi; Firestore'da 13 kart, 11 karakter rolü, 5 rol görüldü.
+- **Ek not:** P-007 kural testleri ve deploy da başarılı (18/18, emülatör portu 8080 doluydu → 8085).
+- **Commit:** `feat(auth): kayıt, giriş, oturum ve rol bazlı yönlendirme (prompts/04-auth.md)`
+
+<!-- Sonraki kayıt P-009: prompts/05-game-engine-core.md -->

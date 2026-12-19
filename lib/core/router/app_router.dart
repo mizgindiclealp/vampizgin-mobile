@@ -1,9 +1,18 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../models/models.dart';
+import '../../providers/auth_providers.dart';
+import '../../screens/auth/forgot_password_screen.dart';
+import '../../screens/auth/login_screen.dart';
+import '../../screens/auth/register_screen.dart';
+import '../../screens/auth/splash_screen.dart';
 import '../../screens/dev/dev_screen_index.dart';
 import '../../screens/placeholder_screen.dart';
 import '../../screens/shell/main_shell.dart';
+import '../constants/strings.dart';
+import '../permissions/app_permission.dart';
 import 'app_routes.dart';
 
 /// Alt navigasyonlu kabuğun (ShellRoute) içindeki sekmeler.
@@ -14,22 +23,57 @@ const shellRoutes = {
   AppRoute.profile,
 };
 
-/// Uygulama yönlendiricisi – docs/05-ui-ux-guidelines.md §3–4
-///
-/// TODO(prompts/04-auth.md): redirect ile oturum ve yetki guard'ları eklenecek.
-/// TODO: Ekranlar yazıldıkça PlaceholderScreen'ler gerçek ekranlarla değiştirilecek.
+/// SnackBar'ları router'dan (ör. yetki reddi) gösterebilmek için.
+final rootMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
+const _authRoutes = {AppRoute.login, AppRoute.register, AppRoute.forgotPassword};
+
+/// Rota → gereken yetkilerden EN AZ BİRİ (docs/05 §4 "Erişim", docs/modules/admin.md §2).
+/// Arayüz koruması kullanıcı deneyimi içindir; asıl koruma firestore.rules'tadır.
+const _routePermissions = <AppRoute, Set<AppPermission>>{
+  AppRoute.roomCreate: {AppPermission.roomCreate},
+  AppRoute.roomJoin: {AppPermission.roomJoin},
+  AppRoute.lobby: {AppPermission.roomJoin, AppPermission.roomCreate},
+  AppRoute.roleReveal: {AppPermission.roomJoin},
+  AppRoute.game: {AppPermission.roomJoin},
+  AppRoute.narrator: {AppPermission.roomCreate},
+  AppRoute.gameResult: {AppPermission.roomJoin, AppPermission.roomCreate},
+  AppRoute.rewards: {AppPermission.roomJoin},
+  AppRoute.friends: {AppPermission.roomJoin},
+  AppRoute.admin: {AppPermission.statsRead},
+  AppRoute.adminUsers: {AppPermission.userReadAll},
+  AppRoute.adminCards: {AppPermission.cardCreate, AppPermission.cardUpdate},
+  AppRoute.adminCardEdit: {AppPermission.cardCreate, AppPermission.cardUpdate},
+  AppRoute.adminGameRoles: {AppPermission.gameRoleManage},
+  AppRoute.adminReports: {AppPermission.reportManage},
+};
+
+/// Uygulama yönlendiricisi – docs/05-ui-ux-guidelines.md §3–4, docs/06 §3
 final appRouterProvider = Provider<GoRouter>((ref) {
+  // Oturum, kullanıcı dokümanı veya yetkiler değişince yönlendirmeyi yeniden değerlendir.
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(authStateProvider, (_, _) => refresh.value++);
+  ref.listen(currentUserProvider, (_, _) => refresh.value++);
+  ref.listen(currentPermissionsProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
   return GoRouter(
-    initialLocation: AppRoute.home.path,
-    debugLogDiagnostics: false,
+    initialLocation: AppRoute.splash.path,
+    refreshListenable: refresh,
+    redirect: (context, state) => _redirect(ref, state),
     routes: [
+      GoRoute(path: AppRoute.splash.path, name: AppRoute.splash.name,
+          builder: (_, _) => const SplashScreen()),
+      GoRoute(path: AppRoute.login.path, name: AppRoute.login.name,
+          builder: (_, _) => const LoginScreen()),
+      GoRoute(path: AppRoute.register.path, name: AppRoute.register.name,
+          builder: (_, _) => const RegisterScreen()),
+      GoRoute(path: AppRoute.forgotPassword.path, name: AppRoute.forgotPassword.name,
+          builder: (_, _) => const ForgotPasswordScreen()),
+
       // DİKKAT: Sıra önemli. Sabit yollar (/room/create, /profile/edit)
       // parametreli yollardan (/room/:roomId, /profile/:uid) ÖNCE gelmeli.
       for (final r in [
-        AppRoute.splash,
-        AppRoute.login,
-        AppRoute.register,
-        AppRoute.forgotPassword,
         AppRoute.roomCreate,
         AppRoute.roomJoin,
         AppRoute.lobby,
@@ -58,7 +102,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoute.devScreens.path,
         name: AppRoute.devScreens.name,
-        builder: (context, state) => const DevScreenIndex(),
+        builder: (_, _) => const DevScreenIndex(),
       ),
 
       // Alt navigasyon kabuğu: Ana Sayfa · Albüm · Liderlik · Profil
@@ -79,6 +123,58 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     errorBuilder: (context, state) => PlaceholderScreen.notFound(state.uri.toString()),
   );
 });
+
+/// Yönlendirme kuralları (FR-AUTH-05, FR-AUTH-08, docs/06 §3):
+/// 1. Oturum durumu belli değil → Splash
+/// 2. Oturum yok → yalnızca giriş/kayıt/şifre ekranları
+/// 3. Oturum var ama kullanıcı dokümanı henüz yok (kayıt sürüyor) → olduğu yerde bekle
+/// 4. Oturum var → giriş ekranlarından ana sayfaya
+/// 5. Askıdaki kullanıcı ve yetkisiz rotalar → ana sayfa
+String? _redirect(Ref ref, GoRouterState state) {
+  final route = _routeOf(state);
+  final isAuthRoute = _authRoutes.contains(route);
+  final isSplash = route == AppRoute.splash;
+
+  final auth = ref.read(authStateProvider);
+  if (!auth.hasValue) return isSplash ? null : AppRoute.splash.path;
+
+  if (auth.value == null) return isAuthRoute ? null : AppRoute.login.path;
+
+  final user = ref.read(currentUserProvider).value;
+  if (user == null) return (isAuthRoute || isSplash) ? null : AppRoute.splash.path;
+
+  if (isAuthRoute || isSplash) return AppRoute.home.path;
+
+  final required = _routePermissions[route];
+  if (required == null) return null;
+
+  if (user.status == UserStatus.suspended) {
+    _notify('Hesabın askıda olduğu için bu bölüme erişemezsin.');
+    return AppRoute.home.path;
+  }
+
+  final perms = ref.read(currentPermissionsProvider);
+  if (!perms.hasValue) return null; // yetkiler yükleniyor; gelince tekrar değerlendirilir
+  if (!required.any(perms.value!.contains)) {
+    _notify(AppStrings.noPagePermission);
+    return AppRoute.home.path;
+  }
+  return null;
+}
+
+AppRoute? _routeOf(GoRouterState state) {
+  final name = state.topRoute?.name;
+  if (name == null) return null;
+  return AppRoute.values.asNameMap()[name];
+}
+
+void _notify(String message) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    rootMessengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  });
+}
 
 GoRoute _placeholderRoute(AppRoute r) => GoRoute(
       path: r.path,

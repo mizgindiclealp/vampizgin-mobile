@@ -19,6 +19,7 @@ class VampizginApp extends ConsumerWidget {
       // Varsayılan tema koyu (docs/05 §1.1). Ayarlar ekranı (S25) ile değiştirilebilecek.
       themeMode: ThemeMode.dark,
       routerConfig: router,
+      scaffoldMessengerKey: rootMessengerKey,
     );
   }
 }

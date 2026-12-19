@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../core/constants/strings.dart';
 import '../core/router/app_routes.dart';
 import '../widgets/state_views/empty_view.dart';
+import 'shell/main_shell.dart';
 
 /// Henüz yazılmamış ekranlar için geçici ekran.
 /// Her ekran kendi prompt'unda gerçek hâliyle değiştirilecek (docs/prompts/00-how-to-use.md).
@@ -34,6 +35,14 @@ class PlaceholderScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: showBack,
+        // Kabuk sekmelerinde yan menü düğmesi
+        leading: showBack
+            ? null
+            : IconButton(
+                tooltip: 'Menü',
+                icon: const Icon(Icons.menu_rounded),
+                onPressed: () => shellScaffoldKey.currentState?.openDrawer(),
+              ),
         title: Text(notFound ? 'Sayfa bulunamadı' : route.title),
         actions: [
           IconButton(
