@@ -11,6 +11,7 @@ import '../../providers/game_providers.dart';
 import '../../repositories/narrator_repository.dart';
 import '../../widgets/common/avatar_circle.dart';
 import '../../widgets/state_views/loading_view.dart';
+import 'widgets/game_chat.dart';
 import 'widgets/newspaper.dart';
 import 'widgets/phase_countdown.dart';
 
@@ -149,6 +150,7 @@ class _NarratorScreenState extends ConsumerState<NarratorScreen> {
       appBar: AppBar(
         title: Text('Anlatıcı · Gün ${g.dayNumber}'),
         actions: [
+          GameChatActions(game: g, isNarrator: true),
           Center(child: PhaseCountdown(endsAt: g.phaseEndsAt)),
           PopupMenuButton<String>(
             onSelected: (v) async {

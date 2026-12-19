@@ -253,3 +253,18 @@ describe('Yönetim (prompts/10)', () => {
       { seasonXp: 0, seasonWins: 0, seasonId: 'season_2', updatedAt: serverTimestamp() }));
   });
 });
+
+describe('Oyun içi sohbet (prompts/12)', () => {
+  test('Köy meydanı: canlı yazar, ölü yazamaz; tüm oyuncular okur', async () => {
+    await assertSucceeds(setDoc(doc(as('p2'), 'games/g1/messages', 'pub1'), { channel: 'public', senderId: 'p2', text: 'Bence Ali' }));
+    await assertFails(setDoc(doc(as('p3'), 'games/g1/messages', 'pub2'), { channel: 'public', senderId: 'p3', text: 'Ben öldüm' }));
+    await assertSucceeds(getDoc(doc(as('p3'), 'games/g1/messages', 'pub1')));
+  });
+
+  test('Ölüler mezarlığı: yalnızca ölüler yazar ve okur', async () => {
+    await assertSucceeds(setDoc(doc(as('p3'), 'games/g1/messages', 'dead1'), { channel: 'dead', senderId: 'p3', text: 'Vampir p1!' }));
+    await assertFails(getDoc(doc(as('p2'), 'games/g1/messages', 'dead1')));
+    await assertFails(setDoc(doc(as('p2'), 'games/g1/messages', 'dead2'), { channel: 'dead', senderId: 'p2', text: 'merhaba' }));
+    await assertSucceeds(getDoc(doc(as('narrator'), 'games/g1/messages', 'dead1')));
+  });
+});

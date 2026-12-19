@@ -187,10 +187,14 @@ class FirestoreGameRepository implements GameRepository {
   Stream<List<ChatMessage>> watchMessages(String gameId, ChatChannel channel) => fs
       .chatMessages(gameId)
       .where('channel', isEqualTo: channel.value)
-      .orderBy('createdAt')
-      .limitToLast(100)
       .snapshots()
-      .map((q) => q.docs.map(ChatMessage.fromDoc).toList());
+      // Sıralama istemcide: bileşik indeks gerektirmez; sunucu saati henüz yazılmamış
+      // (yeni gönderilmiş) mesaj en sona düşer. Bir oyundaki mesaj sayısı küçüktür.
+      .map((q) {
+        final list = q.docs.map(ChatMessage.fromDoc).toList()
+          ..sort((a, b) => (a.createdAt ?? DateTime(2100)).compareTo(b.createdAt ?? DateTime(2100)));
+        return list.length > 200 ? list.sublist(list.length - 200) : list;
+      });
 
   @override
   Stream<List<NightAction>> watchNightActions(String gameId, int dayNumber) => fs

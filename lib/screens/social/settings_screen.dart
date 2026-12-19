@@ -60,7 +60,7 @@ class SettingsScreen extends ConsumerWidget {
           AboutListTile(
             icon: const Icon(Icons.info_outline_rounded),
             applicationName: AppStrings.appName,
-            applicationVersion: '1.0.0',
+            applicationVersion: '1.1.0',
             applicationLegalese: 'Mizgin Dicle Alp · Mobil Yazılım Geliştirme dersi projesi (PDD)',
             child: const Text('Hakkında'),
           ),

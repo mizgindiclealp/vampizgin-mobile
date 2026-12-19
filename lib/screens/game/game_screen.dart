@@ -13,7 +13,7 @@ import '../../widgets/state_views/loading_view.dart';
 import 'widgets/newspaper.dart';
 import 'widgets/phase_countdown.dart';
 import 'widgets/player_grid.dart';
-import 'widgets/vampire_chat.dart';
+import 'widgets/game_chat.dart';
 
 /// S10 Gece · S11 Mizgin Sabahı · S12 Gündüz & Oylama (tek rota, faza göre görünüm)
 /// docs/modules/game-engine.md §3, docs/05 §5. Ölü oyuncular izleyici modunda (FR-GAME-08).
@@ -60,13 +60,13 @@ class GameScreen extends ConsumerWidget {
               backgroundColor: isNight ? const Color(0xFF07060A) : null,
               title: Text('${_phaseTitle(game.phase)} · Gün ${game.dayNumber}'),
               actions: [
+                GameChatActions(game: game),
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
                   child: Center(child: PhaseCountdown(endsAt: game.phaseEndsAt)),
                 ),
               ],
             ),
-            floatingActionButton: VampireChatButton(game: game),
             body: Column(
               children: [
                 if (game.status == GameStatus.paused)

@@ -17,6 +17,7 @@ Bu klasördeki her dosya, yapay zekâya (Claude, ChatGPT, Copilot, Cursor vb.) v
 | 09 | `09-social.md` | S18–S25 |
 | 10 | `10-admin.md` | S27–S32 |
 | 11 | `11-testing.md` | Widget/entegrasyon testleri, test raporu |
+| 12 | `12-game-chat.md` | Oyun içi sohbet: köy meydanı, vampir fısıltısı, ölüler (uzaktan oynama) |
 
 ## 2. Her Prompt'ta Bağlam Olarak Verilecek Dosyalar
 

@@ -1,7 +1,7 @@
 # Vampizgin – Test Raporu ve İzlenebilirlik Matrisi
 
 > Kaynak: `docs/02-functional-requirements.md`, `docs/modules/*.md` (test senaryoları), `docs/06-authentication-authorization.md` §6
-> Hazırlayan prompt: `docs/prompts/11-testing.md` · Kayıt: `docs/prompt-log.md` P-015
+> Hazırlayan prompt: `docs/prompts/11-testing.md` (+ 12-game-chat.md) · Kayıt: `docs/prompt-log.md` P-015, P-016
 > Tarih: 19.12.2026 · Platform: Android emülatörü (Pixel 8) · Flutter 3.47.5 / Dart 3.13.4
 
 ## 1. Test katmanları
@@ -11,7 +11,7 @@
 | Birim (saf Dart) | `test/game_engine/`, `test/*_test.dart` | flutter_test | Oyun motoru (rol dağıtımı, gece, oylama, kazanma, ödül, seviye), doğrulayıcılar, oda kodu, modeller, seed verisi, lobi kuralı, askı süresi |
 | Repository | `test/repositories/` | flutter_test + fake_cloud_firestore | Firestore'a yazılan dokümanlar: oda/katılım, oyun başlatma, faz geçişleri, ödül dağıtımı, yönetim ve moderasyon batch'leri, sezon, arkadaşlık |
 | Widget | `test/widgets/` | flutter_test | Durum ekranları, kart nadirlik çerçevesi, giriş formu doğrulaması |
-| Güvenlik kuralları (backend) | `test_rules/rules.test.mjs` | Firebase Emulator + @firebase/rules-unit-testing | AZ-01 … AZ-12 ve ek yetki senaryoları (26 test) |
+| Güvenlik kuralları (backend) | `test_rules/rules.test.mjs` | Firebase Emulator + @firebase/rules-unit-testing | AZ-01 … AZ-12 ve ek yetki senaryoları (28 test) |
 | Entegrasyon | `integration_test/app_test.dart` | integration_test (gerçek Firebase) | Uygulama açılışı, oturuma göre yönlendirme, giriş/kayıt ekranları |
 | Elle (uçtan uca) | 2 emülatör + test botları | — | Gerçek hesaplarla tam oyun, ödül, sosyal ve yönetim akışları |
 
@@ -26,10 +26,10 @@ flutter test integration_test -d emulator-5554                 # entegrasyon (em
 
 | Katman | Test sayısı | Sonuç |
 |---|---|---|
-| `flutter test` (birim + repository + widget) | 143 | ✅ Tümü geçti |
-| Güvenlik kuralları | 26 | ✅ Tümü geçti |
+| `flutter test` (birim + repository + widget) | 151 | ✅ Tümü geçti |
+| Güvenlik kuralları | 28 | ✅ Tümü geçti |
 | Entegrasyon | 1 | ✅ Geçti |
-| Elle uçtan uca akışlar | 8 | ✅ Geçti |
+| Elle uçtan uca akışlar | 9 | ✅ Geçti |
 
 Durum işaretleri: **✅ Otomatik** = otomatik testle doğrulandı · **🖐 Elle** = emülatörde elle doğrulandı · **◐ Kısmi** · **✖ Uygulanmadı** (gerekçesiyle)
 
@@ -45,6 +45,7 @@ Durum işaretleri: **✅ Otomatik** = otomatik testle doğrulandı · **🖐 Ell
 | E2E-6 | Arkadaş arama → istek → bildirim rozeti → kabul; profil, liderlik, tema değişimi | ✅ |
 | E2E-7 | Yönetim: kart oluşturma (boş ad hatası), rol değiştirme (menü bağlantıları değişti) | ✅ |
 | E2E-8 | Şikâyet → 1 gün askı → oda kuramama + bildirim → askıyı kaldırma | ✅ |
+| E2E-9 | Uzaktan oynama: gündüz köy meydanında yazışma, anlatıcıda okunmamış rozeti | ✅ |
 
 ## 4. İzlenebilirlik matrisi
 
@@ -86,13 +87,14 @@ Durum işaretleri: **✅ Otomatik** = otomatik testle doğrulandı · **🖐 Ell
 | FR-GAME-07 Oylama | M | `engine_test` › T-GE-08, 09, pas, ölünün oyu | ✅ Otomatik |
 | FR-GAME-08 Ölüler oy/aksiyon gönderemez | M | `engine_test` › ölü oyuncunun aksiyonu, kural AZ-04 | ✅ Otomatik |
 | FR-GAME-09 Kazanma kontrolü | M | `engine_test` › T-GE-10 … 12, 15–19 | ✅ Otomatik |
-| FR-GAME-10 Vampir sohbeti | S | Kural AZ-06, E2E-5 | ✅ Otomatik + 🖐 |
-| FR-GAME-11 Genel sohbet | C | — | ✖ Uygulanmadı (C önceliği; gündüz tartışması yüz yüze yapılıyor) |
+| FR-GAME-10 Vampir sohbeti | S | `chat_rules_test` › vampir yalnızca gece; kural AZ-06, E2E-5 | ✅ Otomatik + 🖐 |
+| FR-GAME-11 Genel sohbet | S | `chat_rules_test` › köy meydanı; kural "Köy meydanı: canlı yazar…"; E2E-9 | ✅ Otomatik + 🖐 |
 | FR-GAME-12 Duraklat / iptal | S | `room_game_repository_test` (setPaused API), E2E-3 | 🖐 Elle |
 | FR-GAME-13 Olay günlüğü | M | `room_game_repository_test` › game_started olayı, `reward_summary_test` | ✅ Otomatik |
 | FR-GAME-14 Köy Delisi | M | `engine_test` › T-GE-15 … 19, `reward_test` › T-CR-09 | ✅ Otomatik |
 | FR-GAME-15 Haberci | M | `engine_test` › T-GE-22 … 24, kural AZ-05b | ✅ Otomatik |
 | FR-GAME-16 Vampir Lordu köy görünür | M | `engine_test` › T-GE-20, 21, 25 | ✅ Otomatik |
+| FR-GAME-17 Ölüler sohbeti | C | `chat_rules_test` › ölüler; kural "Ölüler mezarlığı…" | ✅ Otomatik |
 
 ### 4.4 Ödül ve kartlar (REWARD, CARD)
 | FR | Öncelik | Test(ler) | Durum |
@@ -154,7 +156,7 @@ AZ-01 … AZ-12 kural testlerinin tamamı `test_rules/rules.test.mjs` içinde, a
 
 ## 5. Kabul kriteri kontrolü
 - 02-functional-requirements'taki **tüm "M" gereksinimlerinin** bu raporda en az bir otomatik testi ya da elle doğrulanmış akışı vardır.
-- Uygulanmayan gereksinimler yalnızca **C** önceliklidir ya da öncelik sütunu olmayan yönetim maddesidir (FR-ADMIN-07); gerekçeleri yukarıda yazılıdır.
+- Uygulanmayan gereksinimler (FR-ROOM-10, FR-SET-05) yalnızca **C** önceliklidir ya da öncelik sütunu olmayan yönetim maddesidir (FR-ADMIN-07); gerekçeleri yukarıda yazılıdır.
 
 ## 6. Bilinen sınırlamalar
 - Oyun mantığı Spark planı nedeniyle Cloud Functions yerine anlatıcının cihazında çalışır; hile riskini Security Rules sınırlar (yalnızca anlatıcı faz değiştirir, ödül yalnızca bitmiş oyunda yazılır).

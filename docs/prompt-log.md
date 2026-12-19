@@ -242,3 +242,20 @@
 - **Doküman güncellemesi:** docs/test-report.md (yeni), README.md
 - **Test sonucu:** `flutter analyze` temiz; `flutter test` 143 testin tümü, kural testleri 26/26, entegrasyon testi emülatörde geçti; release APK derlendi. Kart görselleri 1024→640 px küçültüldü (19 MB → 7,5 MB).
 - **Commit:** `test: repository, widget ve entegrasyon testleri, test raporu (prompts/11-testing.md)` + `chore: teslim – Ekran Haritası kaldırıldı, README, kart görselleri`
+
+### P-016 · 2026-12-19 · prompts/12-game-chat.md
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** 02-functional-requirements (FR-GAME-10, 11, 17), 04-database-design (messages), 06 (AZ-06), modules/game-engine §5, `vampire_chat.dart`
+- **Amaç:** Oyunun farklı yerlerdeki oyuncularla oynanabilmesi için uygulama içi sohbet (kullanıcı talebi: "oyun sadece yüz yüze mi oynanıyor?").
+- **Üretilen / değişen dosyalar:**
+  - `lib/core/utils/chat_rules.dart` (kanal okuma/yazma kuralları – saf sınıf)
+  - `lib/screens/game/widgets/game_chat.dart` (AppBar kanal düğmeleri + okunmamış rozeti + sohbet penceresi); `vampire_chat.dart` kaldırıldı
+  - `game_screen.dart` (FAB yerine AppBar'da sohbet), `narrator_screen.dart` (tüm kanallar salt okunur)
+  - `test/chat_rules_test.dart`, `test_rules/rules.test.mjs` (+2 kural testi)
+  - Dokümanlar: FR-GAME-11 önceliği C→S, yeni FR-GAME-17; `prompts/12-game-chat.md`, `00-how-to-use.md`, `test-report.md`, `README.md`
+- **İnceleme notları / kararlar:** Firestore kuralları public/dead kanallarını baştan destekliyordu; değişiklik yalnızca arayüz ve testler. Sohbet düğmeleri, oylama/aksiyon butonlarını kapatmasın diye FAB yerine AppBar'a taşındı. Anlatıcı tarafsız kalsın diye yalnızca okur.
+- **Doküman güncellemesi:** 02 (FR-GAME-11, 17), test-report §4.3, README
+- **Hata ve düzeltme:** İlk denemede mesajlar listede görünmedi. Sorgu (`where channel` + `orderBy createdAt` + `limitToLast`) ters sıralı bileşik indeks gerektiriyordu ve hata, alt sayfanın arkasında kalan SnackBar'da kayboluyordu. Sıralama istemciye alındı (indeks gerekmez); gönderme ve yükleme hataları artık sohbet penceresinin içinde gösteriliyor.
+- **Test sonucu:** `flutter test` 151/151, kural testleri 28/28; iki emülatörde köy meydanı sohbeti ve anlatıcı rozeti doğrulandı. Sürüm 1.1.0+2.
+- **Commit:** `feat(game): köy meydanı ve ölüler sohbeti – uzaktan oynama (prompts/12-game-chat.md)`
+

@@ -11,6 +11,7 @@ Proje, Mobil Yazılım Geliştirme dersi kapsamında **PDD (Prompt Driven Develo
 - 📖 **Kart albümü** ve set tamamlama
 - 🗳️ **MVP oylaması**
 - 📜 **Mizgin haberleri:** hikâyeleştirilmiş sabah duyuruları
+- 🌍 **Uzaktan oynanabilir:** 💬 köy meydanı sohbeti, 🦇 vampir fısıltısı, 👻 ölüler mezarlığı
 - 🍷 **Özgün roller:** Sarhoş Köylü, Mezar Kazıcı, Muhtar, Haberci, Vampir Lordu, Köy Delisi
 - 🏆 **Seviye, unvan, sezon ve liderlik tablosu**
 
@@ -92,8 +93,8 @@ docs/
 ├── modules/                          Modül bazlı detaylı gereksinimler
 │   ├── auth.md  room-lobby.md  game-engine.md
 │   └── card-rewards.md  social.md  admin.md
-├── prompts/                          Yapay zekâya verilen sıralı prompt'lar (00–11)
-├── prompt-log.md                     Verilen her prompt'un kaydı (P-001 … P-015)
+├── prompts/                          Yapay zekâya verilen sıralı prompt'lar (00–12)
+├── prompt-log.md                     Verilen her prompt'un kaydı (P-001 … P-016)
 └── test-report.md                    Test raporu ve FR izlenebilirlik matrisi
 firestore.rules                       Backend yetkilendirme kuralları
 test_rules/                           Kural testleri (Firebase Emulator)
