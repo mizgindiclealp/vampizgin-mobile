@@ -49,3 +49,6 @@ ui-debug.log
 
 # Environment
 .env*
+
+# Kural testleri (Node)
+test_rules/node_modules/

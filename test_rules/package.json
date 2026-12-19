@@ -1,0 +1,13 @@
+{
+  "name": "vampizgin-rules-tests",
+  "private": true,
+  "type": "module",
+  "description": "Firestore Security Rules testleri – docs/06-authentication-authorization.md §6",
+  "scripts": {
+    "test": "node --test rules.test.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.0",
+    "firebase": "^11.0.0"
+  }
+}

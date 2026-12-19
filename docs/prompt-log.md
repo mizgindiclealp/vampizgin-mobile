@@ -88,4 +88,18 @@
 - **Test sonucu:** (Mizgin çalıştıracak) `flutter analyze`, `flutter test`
 - **Commit:** `feat(data): 25 model, repository iskeletleri ve seed verisi (prompts/02-models-and-database.md)`
 
-<!-- Sonraki kayıt P-007: prompts/03-security-rules.md -->
+### P-007 · 2026-12-19 · prompts/03-security-rules.md
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** 04-database-design, 06-authentication-authorization, firestore.rules (taslak), lib/models (P-006 çıktısı)
+- **Amaç:** Kuralları tamamlamak, test etmek, Firebase'e yayımlamak.
+- **Taslakta bulunan sorunlar ve düzeltmeler:**
+  1. Oyun başlatma batch'i reddedilirdi: alt doküman kuralları `get(games/..)` ile henüz var olmayan oyunu okuyordu → `getAfter()` (`isNarratorAfter`).
+  2. Tavuk-yumurta: `roles` dokümanları yokken admin bile seed yazamazdı → `hasPerm()` içinde admin istisnası.
+  3. `text: null` olan gece aksiyonları reddedilirdi (`null.size()`) → `data.get('text', null) == null || ...`.
+  4. Eklenenler: kayıt sırasında `uid` eşleşmesi, oda kapasite kontrolü, anlatıcının üyelerin `isReady` alanını sıfırlaması, Avcı atışı için `morning` fazında aksiyon, ödül yetkisi için `isRewardingNarrator()` yardımcı fonksiyonu.
+- **Üretilen / değişen dosyalar:** `firestore.rules`, `firestore.indexes.json`, `firebase.json`, `.firebaserc`, `test_rules/{package.json,rules.test.mjs}`, `.gitignore`
+- **Doküman güncellemesi:** 06-authentication-authorization §4 (admin istisnası, getAfter), §6 (test çalıştırma)
+- **Test sonucu:** (Mizgin çalıştıracak) emülatörde kural testleri, `firebase deploy --only firestore`
+- **Commit:** `feat(security): Firestore kuralları, indeksler ve kural testleri (prompts/03-security-rules.md)`
+
+<!-- Sonraki kayıt P-008: prompts/04-auth.md -->

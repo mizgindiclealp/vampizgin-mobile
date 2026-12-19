@@ -1,8 +1,13 @@
 rules_version = '2';
 
-// Vampizgin – Firestore Security Rules (TASLAK v0.1)
+// Vampizgin – Firestore Security Rules (v1.0)
 // Kaynak dokümanlar: docs/04-database-design.md, docs/06-authentication-authorization.md
 // Değişiklik yapılırsa önce dokümanlar güncellenmeli, sonra bu dosya.
+//
+// Notlar:
+// - Oyun mantığı anlatıcının cihazında çalışır (docs/03 §1). Anlatıcının yazdığı alt dokümanlar
+//   için getAfter() kullanılır; böylece oyun dokümanı aynı batch içinde oluşturulurken de çalışır.
+// - Admin, `roles` koleksiyonu henüz yokken (ilk kurulum / seed) de yetkilidir.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -10,48 +15,59 @@ service cloud.firestore {
     // ───────────── Yardımcı fonksiyonlar ─────────────
     function signedIn() { return request.auth != null; }
     function uid() { return request.auth.uid; }
-    function userDoc(u) { return get(/databases/$(database)/documents/users/$(u)).data; }
-    function me() { return userDoc(uid()); }
+    function me() { return get(/databases/$(database)/documents/users/$(uid())).data; }
     function isActiveUser() { return signedIn() && me().status != 'suspended'; }
+    function isAdmin() { return isActiveUser() && me().role == 'admin'; }
     function hasPerm(p) {
-      return isActiveUser()
-        && get(/databases/$(database)/documents/roles/$(me().role)).data.permissions.hasAny([p]);
+      return isActiveUser() && (
+        me().role == 'admin'
+        || get(/databases/$(database)/documents/roles/$(me().role)).data.permissions.hasAny([p])
+      );
     }
+
+    // Oyun: mevcut hâli (okuma ve oyuncu yazmaları için)
     function game(gid) { return get(/databases/$(database)/documents/games/$(gid)).data; }
+    // Oyun: yazma sonrası hâli (anlatıcının batch yazmaları için)
+    function gameAfter(gid) { return getAfter(/databases/$(database)/documents/games/$(gid)).data; }
+
     function isNarrator(gid) { return signedIn() && game(gid).narratorId == uid(); }
+    function isNarratorAfter(gid) { return signedIn() && gameAfter(gid).narratorId == uid(); }
     function isPlayer(gid) { return signedIn() && uid() in game(gid).playerIds; }
     function isAlive(gid) { return signedIn() && uid() in game(gid).aliveIds; }
     function phaseIs(gid, p) { return game(gid).phase == p; }
     function secret(gid) { return get(/databases/$(database)/documents/games/$(gid)/secrets/$(uid())).data; }
+
     function changedOnly(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+    // Ödül/istatistik yazımı: bitmiş, en az 5 kişilik ve hedef kullanıcının katıldığı oyunun anlatıcısı
+    function isRewardingNarrator(gid, targetUid) {
+      let g = game(gid);
+      return signedIn() && g.narratorId == uid() && g.status == 'finished'
+        && targetUid in g.playerIds && g.playerIds.size() >= 5;
     }
 
     // ───────────── Kullanıcılar ─────────────
     match /users/{userId} {
       allow read: if signedIn();
+      // Kayıt: yalnızca kendi uid'si ile, player/active olarak
       allow create: if signedIn() && userId == uid()
+        && request.resource.data.uid == uid()
         && request.resource.data.role == 'player'
         && request.resource.data.status == 'active';
-      // Kullanıcı kendi profilini günceller ama rol/durum alanlarına dokunamaz
+      // Kullanıcı kendi profilini günceller ama rol/durum alanlarına dokunamaz (AZ-02)
       allow update: if signedIn() && userId == uid()
         && !request.resource.data.diff(resource.data).affectedKeys()
               .hasAny(['role', 'status', 'suspendedUntil', 'uid', 'email']);
-      // Admin rol değiştirir
+      // Admin rol değiştirir (FR-ADMIN-02)
       allow update: if hasPerm('user.role_change') && changedOnly(['role', 'updatedAt']);
-      // Moderatör uyarır / askıya alır
+      // Moderatör uyarır / askıya alır (FR-ADMIN-09)
       allow update: if hasPerm('user.moderate') && changedOnly(['status', 'suspendedUntil', 'updatedAt']);
       allow delete: if false;
 
-      // Kullanıcının kartları
       match /cards/{cardId} {
         allow read: if signedIn();
-        // Anlatıcı, bitmiş ve kullanıcının katıldığı bir oyun için kart verir
-        allow create, update: if signedIn()
-          && game(request.resource.data.lastGameId).narratorId == uid()
-          && game(request.resource.data.lastGameId).status == 'finished'
-          && userId in game(request.resource.data.lastGameId).playerIds
-          && game(request.resource.data.lastGameId).playerIds.size() >= 5;
+        allow create, update: if isRewardingNarrator(request.resource.data.lastGameId, userId);
         // Sahibi yalnızca "yeni" rozetini kaldırabilir
         allow update: if signedIn() && userId == uid() && changedOnly(['isNew']);
         allow delete: if false;
@@ -59,10 +75,7 @@ service cloud.firestore {
 
       match /achievements/{achievementId} {
         allow read: if signedIn();
-        allow create: if signedIn()
-          && game(request.resource.data.gameId).narratorId == uid()
-          && game(request.resource.data.gameId).status == 'finished'
-          && userId in game(request.resource.data.gameId).playerIds;
+        allow create: if isRewardingNarrator(request.resource.data.gameId, userId);
         allow update, delete: if false;
       }
 
@@ -108,15 +121,21 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if hasPerm('room.create') && request.resource.data.narratorId == uid();
       allow update: if signedIn() && resource.data.narratorId == uid();
-      // memberCount'u katılan/ayrılan oyuncu da artırıp azaltabilir
+      // Katılan/ayrılan oyuncu memberCount'u güncelleyebilir
       allow update: if hasPerm('room.join') && changedOnly(['memberCount', 'updatedAt']);
       allow delete: if false;
 
       match /members/{memberId} {
         allow read: if signedIn();
         allow create: if hasPerm('room.join') && memberId == uid()
-          && get(/databases/$(database)/documents/rooms/$(roomId)).data.status == 'open';
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.status == 'open'
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.memberCount
+             < get(/databases/$(database)/documents/rooms/$(roomId)).data.settings.maxPlayers;
         allow update: if signedIn() && memberId == uid() && changedOnly(['isReady']);
+        // Anlatıcı oyun bitince herkesin hazır durumunu sıfırlayabilir
+        allow update: if signedIn()
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.narratorId == uid()
+          && changedOnly(['isReady']);
         allow delete: if signedIn() && (memberId == uid()
           || get(/databases/$(database)/documents/rooms/$(roomId)).data.narratorId == uid());
       }
@@ -124,33 +143,39 @@ service cloud.firestore {
 
     // ───────────── Oyunlar ─────────────
     match /games/{gameId} {
-      allow read: if isPlayer(gameId) || isNarrator(gameId) || hasPerm('stats.read');
+      allow read: if signedIn() && (uid() in resource.data.playerIds
+        || resource.data.narratorId == uid() || hasPerm('stats.read'));
       allow create: if signedIn() && request.resource.data.narratorId == uid()
         && get(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)).data.narratorId == uid();
-      allow update: if isNarrator(gameId);
+      allow update: if signedIn() && resource.data.narratorId == uid()
+        && request.resource.data.narratorId == uid();
       allow delete: if false;
 
       match /players/{playerId} {
         allow read: if isPlayer(gameId) || isNarrator(gameId);
-        allow create: if isNarrator(gameId);
-        allow update: if isNarrator(gameId)
+        allow create: if isNarratorAfter(gameId);
+        allow update: if isNarratorAfter(gameId)
           || (signedIn() && playerId == uid() && changedOnly(['hasSeenRole']));
         allow delete: if false;
       }
 
-      // GİZLİ ROLLER – yalnızca sahibi ve anlatıcı
+      // GİZLİ ROLLER – yalnızca sahibi ve anlatıcı (AZ-03)
       match /secrets/{playerId} {
         allow read: if (signedIn() && playerId == uid()) || isNarrator(gameId);
-        allow write: if isNarrator(gameId);
+        allow create, update: if isNarratorAfter(gameId);
+        allow delete: if false;
       }
 
+      // Gece aksiyonu: canlı oyuncu, kendi adına, gece fazında (AZ-04, AZ-05)
       match /night_actions/{actionId} {
         allow read: if isNarrator(gameId)
           || (signedIn() && resource.data.actorId == uid());
-        allow create, update: if isAlive(gameId) && phaseIs(gameId, 'night')
+        allow create, update: if isAlive(gameId)
+          && (phaseIs(gameId, 'night') || phaseIs(gameId, 'morning')) // morning: Avcı atışı
           && request.resource.data.actorId == uid()
           && actionId == string(request.resource.data.dayNumber) + '_' + uid()
-          && (!('text' in request.resource.data) || request.resource.data.text.size() <= 200);
+          && (request.resource.data.get('text', null) == null
+              || request.resource.data.text.size() <= 200);
         allow delete: if false;
       }
 
@@ -165,10 +190,11 @@ service cloud.firestore {
 
       match /events/{eventId} {
         allow read: if isPlayer(gameId) || isNarrator(gameId);
-        allow create: if isNarrator(gameId);
+        allow create: if isNarratorAfter(gameId);
         allow update, delete: if false;
       }
 
+      // Sohbet: kanal bazlı erişim (AZ-06)
       match /messages/{messageId} {
         allow read: if isNarrator(gameId)
           || (resource.data.channel == 'public' && isPlayer(gameId))
@@ -188,7 +214,8 @@ service cloud.firestore {
       match /mvp_votes/{voterId} {
         allow read: if isNarrator(gameId) || (signedIn() && voterId == uid());
         allow create: if isPlayer(gameId) && phaseIs(gameId, 'mvp_voting')
-          && voterId == uid() && request.resource.data.targetId != uid();
+          && voterId == uid() && request.resource.data.voterId == uid()
+          && request.resource.data.targetId != uid();
         allow update, delete: if false;
       }
     }
@@ -197,13 +224,10 @@ service cloud.firestore {
     match /user_stats/{userId} {
       allow read: if signedIn();
       allow create: if signedIn() && userId == uid() && request.resource.data.xp == 0;
-      // Anlatıcı oyun sonunda katılımcının istatistiğini günceller
-      allow update: if signedIn()
-        && game(request.resource.data.lastGameId).narratorId == uid()
-        && game(request.resource.data.lastGameId).status == 'finished'
-        && userId in game(request.resource.data.lastGameId).playerIds;
+      allow update: if isRewardingNarrator(request.resource.data.lastGameId, userId);
       // Kullanıcı kendi görünen adını/avatarını eşitleyebilir
-      allow update: if signedIn() && userId == uid() && changedOnly(['displayName', 'avatarId', 'updatedAt']);
+      allow update: if signedIn() && userId == uid()
+        && changedOnly(['displayName', 'avatarId', 'updatedAt']);
       allow delete: if false;
     }
 
@@ -234,11 +258,12 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Yalnızca eklenebilir denetim kaydı (AZ-12)
     match /moderation_logs/{logId} {
       allow read: if hasPerm('user.moderate') || hasPerm('user.role_change');
       allow create: if (hasPerm('user.moderate') || hasPerm('user.role_change'))
         && request.resource.data.actorId == uid();
-      allow update, delete: if false; // yalnızca eklenebilir
+      allow update, delete: if false;
     }
   }
 }

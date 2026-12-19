@@ -129,6 +129,8 @@ function isAlive(gid)     { return request.auth.uid in get(/databases/$(database
 ```
 
 Kritik kurallar:
+0. **Admin istisnası:** `hasPerm()` kullanıcının rolü `admin` ise `roles` dokümanına bakmadan `true` döner. Böylece ilk kurulumda (roller henüz yokken) admin başlangıç verisini yazabilir.
+0. **Batch yazmaları:** Anlatıcının oyun başlatma/faz geçişi batch'lerinde alt dokümanlar (`players`, `secrets`, `events`) için `getAfter()` kullanılır; aynı batch'te oluşturulan oyun dokümanı da görülür.
 1. Kullanıcı kendi `users` dokümanında `role`, `status`, `suspendedUntil` alanlarını **değiştiremez**.
 2. `game_secrets` dokümanını yalnızca sahibi ve anlatıcı okuyabilir.
 3. Oyuncu yalnızca kendi `uid`'si ile ve doğru fazda aksiyon/oy yazabilir.
@@ -160,4 +162,11 @@ Kritik kurallar:
 | AZ-11 | Anlatıcı olmayan oyuncu `games.phase` değiştirir | `permission-denied` |
 | AZ-12 | `moderation_logs` kaydı silinmeye çalışılır | `permission-denied` |
 
-Bu testler Firebase Emulator + `@firebase/rules-unit-testing` ile veya elle Emulator UI üzerinden doğrulanır.
+Bu testler `test_rules/rules.test.mjs` içinde Firebase Emulator + `@firebase/rules-unit-testing` ile otomatik çalışır:
+
+```
+cd test_rules && npm install && cd ..
+firebase emulators:exec --only firestore "npm --prefix test_rules test"
+```
+
+AZ-10 (arayüz yönlendirmesi) bir backend kuralı olmadığı için Prompt 04'te widget/elle test edilir. Ek testler: admin seed istisnası, kayıt kısıtları, tek batch ile oyun başlatma, kart ödülü yetkisi, dolu oda.
