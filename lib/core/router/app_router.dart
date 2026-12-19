@@ -15,7 +15,6 @@ import '../../screens/cards/card_detail_screen.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
-import '../../screens/dev/dev_screen_index.dart';
 import '../../screens/game/game_screen.dart';
 import '../../screens/game/narrator_screen.dart';
 import '../../screens/game/role_reveal_screen.dart';
@@ -144,12 +143,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           builder: (_, _) => const AdminGameRolesScreen()),
       GoRoute(path: AppRoute.adminReports.path, name: AppRoute.adminReports.name,
           builder: (_, _) => const AdminReportsScreen()),
-
-      GoRoute(
-        path: AppRoute.devScreens.path,
-        name: AppRoute.devScreens.name,
-        builder: (_, _) => const DevScreenIndex(),
-      ),
 
       // Alt navigasyon kabuğu: Ana Sayfa · Albüm · Liderlik · Profil
       StatefulShellRoute.indexedStack(

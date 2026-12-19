@@ -225,4 +225,20 @@
 - **Test sonucu:** analyze temiz, birim testleri ve kural testleri (26) geçti; deploy edildi. İki emülatörde kart oluşturma, rol değiştirme, şikâyet → askı → askı kaldırma akışları denendi.
 - **Commit:** `feat(admin): yönetim panelleri, moderasyon, rol matrisi, sezon (prompts/10-admin.md)`
 
-<!-- Sonraki kayıt P-015: prompts/11-testing.md -->
+### P-015 · 2026-12-19 · prompts/11-testing.md + teslim hazırlığı
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** 02-functional-requirements, modules/*.md (test senaryoları), 06-authentication-authorization §6, mevcut `test/` listesi
+- **Amaç:** Eksik testleri tamamlamak, FR izlenebilirlik matrisini çıkarmak, uygulamayı teslime hazırlamak.
+- **Üretilen / değişen dosyalar:**
+  - `test/repositories/room_game_repository_test.dart` (oda, katılım, oyun başlatma, faz geçişleri, ödül dağıtımı – fake_cloud_firestore)
+  - `test/repositories/admin_social_repository_test.dart` (kart, rol, matris, şikâyet/askı, sezon, arkadaşlık)
+  - `test/widgets/widgets_test.dart` (durum ekranları, kart nadirlik çerçevesi, giriş doğrulaması), `test/lobby_rules_test.dart`, `test/widget_test.dart`
+  - `integration_test/app_test.dart` (açılış ve yönlendirme duman testi)
+  - `lib/core/utils/lobby_rules.dart` (lobi "Başlat" kuralı saf fonksiyona çıkarıldı, `lobby_screen.dart` kullanıyor)
+  - `docs/test-report.md` (test katmanları, elle E2E akışları, FR matrisi)
+  - Teslim: Ekran Haritası (`dev_screen_index.dart`, `devScreens` rotası) kaldırıldı; `AndroidManifest.xml` INTERNET izni (release) ve uygulama adı; `README.md` tamamlandı; kart görselleri (`assets/cards/*.png`, Canva ile üretildi)
+  - `pubspec.yaml` – dev: `fake_cloud_firestore`, `integration_test`
+- **İnceleme notları / kararlar:** Tam oyun akışı birden çok hesap gerektirdiğinden entegrasyon testi duman testiyle sınırlandı; akış elle doğrulandı (test-report §3). Uygulanmayan C öncelikli maddeler ve FR-ADMIN-07 raporda gerekçeleriyle listelendi.
+- **Doküman güncellemesi:** docs/test-report.md (yeni), README.md
+- **Test sonucu:** `flutter analyze` temiz; `flutter test` 143 testin tümü, kural testleri 26/26, entegrasyon testi emülatörde geçti; release APK derlendi. Kart görselleri 1024→640 px küçültüldü (19 MB → 7,5 MB).
+- **Commit:** `test: repository, widget ve entegrasyon testleri, test raporu (prompts/11-testing.md)` + `chore: teslim – Ekran Haritası kaldırıldı, README, kart görselleri`

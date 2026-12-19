@@ -20,5 +20,4 @@ abstract final class AppStrings {
 
   // Geliştirme
   static const placeholderNote = 'Bu ekran henüz yapım aşamasında.';
-  static const devScreenIndex = 'Ekran Haritası';
 }

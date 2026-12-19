@@ -46,10 +46,7 @@ enum AppRoute {
   adminCards('S29', 'Kart Yönetimi', '/admin/cards'),
   adminCardEdit('S30', 'Kart Oluştur / Düzenle', '/admin/cards/edit', demoPath: '/admin/cards/edit?cardId=demo'),
   adminGameRoles('S31', 'Karakter Rolü Yönetimi', '/admin/game-roles'),
-  adminReports('S32', 'Şikâyet Yönetimi', '/admin/reports'),
-
-  // Geliştirme aracı (teslimde kaldırılacak)
-  devScreens('DEV', 'Ekran Haritası', '/dev/screens');
+  adminReports('S32', 'Şikâyet Yönetimi', '/admin/reports');
 
   const AppRoute(this.screenId, this.title, this.path, {this.demoPath});
 

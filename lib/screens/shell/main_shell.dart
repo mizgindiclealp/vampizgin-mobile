@@ -161,7 +161,6 @@ class _AppDrawer extends ConsumerWidget {
           for (final (r, icon, _) in adminLinks) _tile(context, icon, r, go),
         ],
         const Divider(indent: 24, endIndent: 24),
-        _tile(context, Icons.map_outlined, AppRoute.devScreens, go),
         ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 28),
           leading: const Icon(Icons.logout_rounded),

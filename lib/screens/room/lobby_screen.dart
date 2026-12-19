@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/router/app_routes.dart';
-import '../../game_engine/role_distributor.dart';
+import '../../core/utils/lobby_rules.dart';
 import '../../models/models.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/room_providers.dart';
@@ -194,11 +194,12 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
 
   Widget _narratorControls(Room room, List<RoomMember> members, AppUser me) {
     final roles = ref.watch(gameRolesProvider).value ?? const <GameRole>[];
-    final allReady = members.every((m) => m.isReady);
-    final rule = RoleDistributor.validate(members.length, room.settings.enabledRoleIds, toRoleDefs(roles));
-    final reason = rule ??
-        (!allReady ? 'Herkesin "Hazırım" demesi bekleniyor.' : null) ??
-        (roles.isEmpty ? 'Karakter rolleri yüklenemedi (başlangıç verisi yüklü mü?).' : null);
+    final reason = startBlockReason(
+      memberCount: members.length,
+      enabledRoleIds: room.settings.enabledRoleIds,
+      roles: toRoleDefs(roles),
+      allReady: members.every((m) => m.isReady),
+    );
     final isAdmin = me.role == SystemRole.admin;
     final botCount = members.where((m) => m.uid.startsWith('bot_')).length;
 

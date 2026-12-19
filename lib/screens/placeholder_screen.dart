@@ -44,13 +44,6 @@ class PlaceholderScreen extends StatelessWidget {
                 onPressed: () => shellScaffoldKey.currentState?.openDrawer(),
               ),
         title: Text(notFound ? 'Sayfa bulunamadı' : route.title),
-        actions: [
-          IconButton(
-            tooltip: AppStrings.devScreenIndex,
-            icon: const Icon(Icons.map_outlined),
-            onPressed: () => context.push(AppRoute.devScreens.path),
-          ),
-        ],
       ),
       body: notFound
           ? EmptyView(
