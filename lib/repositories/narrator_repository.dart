@@ -7,6 +7,7 @@ import '../core/errors/app_exception.dart';
 import '../game_engine/game_engine.dart' as eng;
 import '../models/models.dart';
 import '../services/firestore_service.dart';
+import '../services/reward_summary.dart';
 import 'engine_mappers.dart';
 
 /// Anlatıcının oyunu yönetmek için ihtiyaç duyduğu anlık görüntü.
@@ -335,6 +336,155 @@ class NarratorRepository {
       'phaseEndsAt': _endsIn(60),
     });
   }
+
+  // ───────────── Ödüller – docs/modules/card-rewards.md §4 ─────────────
+
+  /// FR-REWARD-01 … 07. Sıra önemli: önce oyun `finished` yapılır (kurallar ödül yazımı için bunu şart koşar),
+  /// sonra tek batch ile kartlar, istatistikler, başarımlar, bildirimler, ödül özeti ve odanın yeniden açılması.
+  Future<void> distributeRewards(GameSnapshot s, List<MvpVote> mvpVotes) => guard(() async {
+        final g = s.game;
+        if (g.rewardsDistributed) return;
+        final winner = g.winnerTeam ?? WinnerTeam.village;
+        final mvpIds = const eng.VoteResolver().resolveMvp({for (final v in mvpVotes) v.voterId: v.targetId});
+
+        // 1) Oyunu bitir
+        await _game(g.id).update({
+          'status': GameStatus.finished.value,
+          'phase': GamePhase.finished.value,
+          'mvpIds': mvpIds,
+          'finishedAt': FieldValue.serverTimestamp(),
+          'phaseEndsAt': null,
+        });
+
+        // 2) Katalog
+        final cards = (await fs.cards.get()).docs.map(GameCard.fromDoc).toList();
+        final sets = (await fs.cardSets.get()).docs.map(CardSet.fromDoc).toList();
+        final achievements = (await fs.achievements.get()).docs.map(Achievement.fromDoc).toList();
+
+        // 3) Hesapla (motor)
+        final summaries = buildPlayerSummaries(
+          players: s.players,
+          secrets: s.secretsById,
+          events: s.events,
+          winner: winner,
+        );
+        final rewards = const eng.RewardCalculator().calculate(
+          eng.GameSummary(winner: toEngWinner(winner), players: summaries, mvpIds: mvpIds),
+          [
+            for (final c in cards.where((c) => c.isActive))
+              eng.CardRule(cardId: c.id, rule: toAwardRuleKey(c.awardRule), dropChance: c.dropChance),
+          ],
+          _rng,
+        );
+
+        // 4) Yaz
+        final b = fs.batch();
+        for (final p in s.players.where((p) => !p.uid.startsWith('bot_'))) {
+          final r = rewards[p.uid]!;
+          final owned = {for (final d in (await fs.userCards(p.uid).get()).docs) d.id};
+          for (final cid in r.cardIds) {
+            final ref = fs.userCards(p.uid).doc(cid);
+            if (owned.contains(cid)) {
+              b.update(ref, {
+                'count': FieldValue.increment(1),
+                'lastEarnedAt': FieldValue.serverTimestamp(),
+                'lastGameId': g.id,
+                'isNew': true,
+              });
+            } else {
+              b.set(ref, UserCard(cardId: cid, lastGameId: g.id).toMap());
+            }
+          }
+
+          final statsDoc = await fs.userStats.doc(p.uid).get();
+          final old = statsDoc.exists
+              ? UserStats.fromDoc(statsDoc)
+              : UserStats(uid: p.uid, displayName: p.displayName, avatarId: p.avatarId);
+          final roleKey = s.secretsById[p.uid]?.gameRoleId ?? 'villager';
+          final isMvp = mvpIds.contains(p.uid);
+          var after = old.copyWith(
+            gamesPlayed: old.gamesPlayed + 1,
+            wins: old.wins + (r.isWinner ? 1 : 0),
+            losses: old.losses + (r.isWinner ? 0 : 1),
+            winsByRole: r.isWinner ? {...old.winsByRole, roleKey: (old.winsByRole[roleKey] ?? 0) + 1} : null,
+            mvpCount: old.mvpCount + (isMvp ? 1 : 0),
+            seasonWins: old.seasonWins + (r.isWinner ? 1 : 0),
+          );
+          final alreadyEarned = {for (final d in (await fs.userAchievements(p.uid).get()).docs) d.id};
+          final newAch = newlyEarnedAchievements(
+            all: achievements,
+            alreadyEarned: alreadyEarned,
+            statsAfter: after,
+            ownedCardIdsAfter: {...owned, ...r.cardIds},
+            sets: sets,
+            cards: cards,
+          );
+          final gained = r.xp + newAch.fold<int>(0, (total, a) => total + a.xpReward);
+          final level = eng.LevelCalculator.levelFor(old.xp + gained);
+          after = after.copyWith(
+            xp: old.xp + gained,
+            seasonXp: old.seasonXp + gained,
+            level: level,
+            title: eng.LevelCalculator.titleFor(level),
+            lastGameId: g.id,
+          );
+          b.update(fs.userStats.doc(p.uid), {...after.toMap(), 'updatedAt': FieldValue.serverTimestamp()});
+          for (final a in newAch) {
+            b.set(fs.userAchievements(p.uid).doc(a.key), UserAchievement(achievementId: a.key, gameId: g.id).toMap());
+          }
+          b.set(
+            fs.notifications(p.uid).doc(),
+            AppNotification(
+              id: '',
+              type: NotificationType.newCard,
+              title: '🃏 Gecenin ödülleri',
+              body: '${r.cardIds.length} kart ve $gained XP kazandın'
+                  '${newAch.isEmpty ? '' : ' · Yeni başarım: ${newAch.map((a) => a.name).join(', ')}'}',
+              data: {'gameId': g.id, 'cardIds': r.cardIds},
+            ).toMap(),
+          );
+        }
+
+        b.set(
+          fs.gameEvents(g.id).doc(),
+          _event(g.dayNumber, GamePhase.finished, GameEventType.gameOver, 'Ödüller dağıtıldı 🃏', {
+            'mvpIds': mvpIds,
+            'rewards': {
+              for (final e in rewards.entries)
+                e.key: {'xp': e.value.xp, 'cardIds': e.value.cardIds, 'isWinner': e.value.isWinner},
+            },
+          }),
+        );
+        b.update(_game(g.id), {'rewardsDistributed': true});
+
+        // Oda yeni oyun için açılır (FR-ROOM-09); gerçek oyuncuların "hazır" durumu sıfırlanır.
+        for (final m in (await fs.roomMembers(g.roomId).get()).docs) {
+          if (!m.id.startsWith('bot_')) b.update(m.reference, {'isReady': false});
+        }
+        b.update(fs.rooms.doc(g.roomId), {
+          'status': RoomStatus.open.value,
+          'currentGameId': null,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+        await b.commit();
+      });
+
+  /// MVP oyu vermemiş botlar için rastgele oy.
+  Future<int> botMvpVotes(GameSnapshot s, List<MvpVote> existing) => guard(() async {
+        final done = {for (final v in existing) v.voterId};
+        final b = fs.batch();
+        var count = 0;
+        for (final bot in s.players.where((p) => p.uid.startsWith('bot_') && !done.contains(p.uid))) {
+          final pool = s.players.where((p) => p.uid != bot.uid).toList();
+          b.set(
+            fs.mvpVotes(s.game.id).doc(bot.uid),
+            MvpVote(voterId: bot.uid, targetId: pool[_rng.nextInt(pool.length)].uid).toMap(),
+          );
+          count++;
+        }
+        if (count > 0) await b.commit();
+        return count;
+      });
 
   // ───────────── GELİŞTİRME: Test botları ─────────────
 

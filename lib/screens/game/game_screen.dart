@@ -10,6 +10,7 @@ import '../../providers/game_providers.dart';
 import '../../repositories/game_repository.dart';
 import '../../widgets/state_views/error_view.dart';
 import '../../widgets/state_views/loading_view.dart';
+import 'widgets/newspaper.dart';
 import 'widgets/phase_countdown.dart';
 import 'widgets/player_grid.dart';
 import 'widgets/vampire_chat.dart';
@@ -335,9 +336,9 @@ class _MorningView extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _Newspaper(day: game.dayNumber, text: mizgin?.text ?? 'Gazete basılıyor…'),
-        if (herald != null) ...[const SizedBox(height: 12), _NoteBox(text: herald.text)],
-        for (final s in shots) ...[const SizedBox(height: 12), _NoteBox(text: s.text)],
+        Newspaper(day: game.dayNumber, text: mizgin?.text ?? 'Gazete basılıyor…'),
+        if (herald != null) ...[const SizedBox(height: 12), NoteBox(text: herald.text)],
+        for (final s in shots) ...[const SizedBox(height: 12), NoteBox(text: s.text)],
         for (final r in private) ...[
           const SizedBox(height: 12),
           Card(
@@ -363,62 +364,6 @@ class _MorningView extends ConsumerWidget {
       _ => '',
     };
   }
-}
-
-class _Newspaper extends StatelessWidget {
-  const _Newspaper({required this.day, required this.text});
-
-  final int day;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEDE3CF),
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: const [BoxShadow(blurRadius: 12, color: Colors.black54)],
-      ),
-      child: DefaultTextStyle(
-        style: const TextStyle(color: Color(0xFF2A2118)),
-        child: Column(
-          children: [
-            Text('VAMPİZGİN GAZETESİ',
-                style: theme.textTheme.headlineSmall?.copyWith(color: const Color(0xFF2A2118), fontWeight: FontWeight.w800)),
-            Text('Gün $day · Mizgin olsun!', style: const TextStyle(fontStyle: FontStyle.italic)),
-            const Divider(color: Color(0xFF2A2118), thickness: 2),
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: const Color(0xFF2A2118),
-                fontStyle: FontStyle.italic,
-                height: 1.4,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NoteBox extends StatelessWidget {
-  const _NoteBox({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).colorScheme.secondary),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(text, style: const TextStyle(fontStyle: FontStyle.italic)),
-      );
 }
 
 // ───────────────────────────── GÜNDÜZ (S12) ─────────────────────────────
@@ -475,8 +420,8 @@ class _VotingView extends ConsumerWidget {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _NoteBox(text: result.text),
-          for (final s in shots) ...[const SizedBox(height: 12), _NoteBox(text: s.text)],
+          NoteBox(text: result.text),
+          for (final s in shots) ...[const SizedBox(height: 12), NoteBox(text: s.text)],
           const SizedBox(height: 16),
           for (final e in tally.entries.toList()..sort((a, b) => (b.value as num).compareTo(a.value as num)))
             ListTile(
@@ -545,7 +490,7 @@ class _GameOverView extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _Newspaper(day: game.dayNumber, text: over?.text ?? 'Oyun bitti.'),
+        Newspaper(day: game.dayNumber, text: over?.text ?? 'Oyun bitti.'),
         const SizedBox(height: 16),
         Text('Roller açıklandı', style: Theme.of(context).textTheme.titleMedium),
         PlayerGrid(

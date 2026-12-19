@@ -1,6 +1,7 @@
-// Kısmen uygulandı: watchGameRoles (prompts/06). Kalanlar: prompts/08, 10
+// Uygulandı: okuma ve albüm (prompts/06, 08). Kalan: yönetim yazmaları → prompts/10
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/errors/app_exception.dart';
 import '../models/models.dart';
 import '../services/firestore_service.dart';
 
@@ -41,16 +42,24 @@ class FirestoreCardRepository implements CardRepository {
   final FirestoreService fs;
 
   @override
-  Stream<List<GameCard>> watchCards({bool includeInactive = false}) => throw UnimplementedError('FR-CARD-01');
+  Stream<List<GameCard>> watchCards({bool includeInactive = false}) => fs.cards.snapshots().map((q) => [
+        for (final d in q.docs)
+          if (includeInactive || (d.data()['isActive'] as bool? ?? true)) GameCard.fromDoc(d),
+      ]);
 
   @override
-  Stream<List<CardSet>> watchSets({bool includeInactive = false}) => throw UnimplementedError('FR-CARD-03');
+  Stream<List<CardSet>> watchSets({bool includeInactive = false}) => fs.cardSets.snapshots().map((q) => [
+        for (final d in q.docs)
+          if (includeInactive || (d.data()['isActive'] as bool? ?? true)) CardSet.fromDoc(d),
+      ]);
 
   @override
-  Stream<List<UserCard>> watchMyCards(String uid) => throw UnimplementedError('FR-CARD-01');
+  Stream<List<UserCard>> watchMyCards(String uid) =>
+      fs.userCards(uid).snapshots().map((q) => q.docs.map(UserCard.fromDoc).toList());
 
   @override
-  Future<void> markSeen(String uid, String cardId) => throw UnimplementedError('FR-CARD-01');
+  Future<void> markSeen(String uid, String cardId) =>
+      guard(() => fs.userCards(uid).doc(cardId).update({'isNew': false}));
 
   @override
   Future<void> saveCard(GameCard card) => throw UnimplementedError('FR-ADMIN-04');

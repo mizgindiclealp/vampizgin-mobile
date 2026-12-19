@@ -1,4 +1,5 @@
 // Kısmen uygulandı (prompts/04-auth.md). Kalanlar: prompts/09-social.md
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/errors/app_exception.dart';
@@ -61,7 +62,10 @@ class FirestoreUserRepository implements UserRepository {
   Future<void> updateSettings(String uid, UserSettings settings) => throw UnimplementedError('FR-SET-01');
 
   @override
-  Future<void> setShowcaseCard(String uid, String? cardId) => throw UnimplementedError('FR-CARD-05');
+  Future<void> setShowcaseCard(String uid, String? cardId) => guard(() => fs.users.doc(uid).update({
+        'showcaseCardId': cardId,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }));
 
   @override
   Future<List<AppUser>> searchByUsername(String prefix, {int limit = 20}) => throw UnimplementedError('FR-SOCIAL-05');

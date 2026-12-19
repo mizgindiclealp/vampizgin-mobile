@@ -39,6 +39,15 @@ WinnerTeam toWinnerTeam(eng.Winner w) => switch (w) {
       eng.Winner.jester => WinnerTeam.jester,
     };
 
+eng.Winner toEngWinner(WinnerTeam w) => switch (w) {
+      WinnerTeam.village => eng.Winner.village,
+      WinnerTeam.vampire => eng.Winner.vampire,
+      WinnerTeam.jester => eng.Winner.jester,
+    };
+
+/// Model ve motor enum adları birebir aynıdır (participation, winAsVampire, …).
+eng.AwardRuleKey toAwardRuleKey(AwardRule r) => eng.AwardRuleKey.values.byName(r.name);
+
 eng.RoleDef toRoleDef(GameRole r) => eng.RoleDef(
       key: r.key,
       side: toSide(r.team),

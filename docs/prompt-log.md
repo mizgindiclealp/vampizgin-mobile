@@ -175,4 +175,23 @@
 - **Test sonucu:** `flutter analyze` – 2 lint düzeltildi (`avoid_types_as_parameter_names`: Firestore'daki `count` sınıfı; `use_build_context_synchronously`). Kural testleri geçti, kurallar ve indeks yayımlandı. Anlatıcı + 6 test botuyla ilk oyun baştan sona oynandı.
 - **Commit:** `feat(game): rol kartı, gece/sabah/gündüz/oylama ve anlatıcı paneli (prompts/07-game-screens.md)`
 
-<!-- Sonraki kayıt P-012: prompts/08-card-rewards.md -->
+### P-012 · 2026-12-19 · prompts/08-card-rewards.md
+- **Araç / model:** Claude
+- **Bağlam olarak verilen dokümanlar:** modules/card-rewards, 07-game-rules §6–8, 04-database-design §4.14–4.20, 05-ui-ux-guidelines (S14–S17)
+- **Amaç:** MVP oylaması, ödül dağıtımı, kart açma, albüm ve kart detayı.
+- **Ek düzeltme (geri bildirim):** Mizgin gazetesi yalnızca oyuncu ekranında görünüyordu; anlatıcı paneline "📢 Köye oku" bölümü eklendi (`widgets/newspaper.dart` ortaklaştırıldı).
+- **Üretilen / değişen dosyalar:**
+  - `lib/repositories/narrator_repository.dart` – `distributeRewards`, `botMvpVotes`; `game_repository.dart` – MVP oyu; `card_repository.dart` – katalog/albüm; `user_repository.dart` – vitrin kartı; `engine_mappers.dart`
+  - `lib/services/reward_summary.dart` + `test/reward_summary_test.dart`
+  - `lib/providers/card_providers.dart`
+  - `lib/widgets/cards/game_card_view.dart` (kart ön/arka/kilitli yüz, dönen kart)
+  - `lib/screens/rewards/{result,rewards}_screen.dart` (S14, S15), `lib/screens/cards/{album,card_detail}_screen.dart` (S16, S17)
+- **İnceleme notları / kararlar:**
+  - Kurallar ödül yazımı için `finished` oyunu şart koştuğu için oyun önce ayrı bir yazmayla bitirilir.
+  - Başarım XP'si de toplam XP'ye eklenir.
+  - Kart görselleri (Mizgin'in tasarımları) eklenene kadar emojili tasarım.
+- **Doküman güncellemesi:** modules/card-rewards §4.0
+- **Test sonucu:** 2 lint düzeltildi (`sum` adı – Firestore'daki `sum` sınıfı; `use_null_aware_elements`). Botlarla oyun oynandı, MVP oylandı, ödüller dağıtıldı, oda otomatik yeniden açıldı ve lobiye dönüldü.
+- **Commit:** `feat(cards): MVP, ödül dağıtımı, kart açma ve albüm (prompts/08-card-rewards.md)`
+
+<!-- Sonraki kayıt P-013: prompts/09-social.md -->

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../models/models.dart';
 import '../../providers/auth_providers.dart';
 import '../../screens/auth/forgot_password_screen.dart';
+import '../../screens/cards/album_screen.dart';
+import '../../screens/cards/card_detail_screen.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
@@ -17,6 +19,8 @@ import '../../screens/home/home_screen.dart';
 import '../../screens/placeholder_screen.dart';
 import '../../screens/room/create_room_screen.dart';
 import '../../screens/room/join_room_screen.dart';
+import '../../screens/rewards/result_screen.dart';
+import '../../screens/rewards/rewards_screen.dart';
 import '../../screens/room/lobby_screen.dart';
 import '../../screens/shell/main_shell.dart';
 import '../constants/strings.dart';
@@ -91,17 +95,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           builder: (_, state) => RoleRevealScreen(gameId: state.pathParameters['gameId']!)),
       GoRoute(path: AppRoute.narrator.path, name: AppRoute.narrator.name,
           builder: (_, state) => NarratorScreen(gameId: state.pathParameters['gameId']!)),
-      for (final r in [
-        AppRoute.gameResult,
-        AppRoute.rewards,
-      ])
-        _placeholderRoute(r),
+      GoRoute(path: AppRoute.gameResult.path, name: AppRoute.gameResult.name,
+          builder: (_, state) => ResultScreen(gameId: state.pathParameters['gameId']!)),
+      GoRoute(path: AppRoute.rewards.path, name: AppRoute.rewards.name,
+          builder: (_, state) => RewardsScreen(gameId: state.pathParameters['gameId']!)),
       GoRoute(path: AppRoute.game.path, name: AppRoute.game.name,
           builder: (_, state) => GameScreen(gameId: state.pathParameters['gameId']!)),
       GoRoute(path: AppRoute.rules.path, name: AppRoute.rules.name,
           builder: (_, _) => const RulesScreen()),
+      GoRoute(path: AppRoute.cardDetail.path, name: AppRoute.cardDetail.name,
+          builder: (_, state) => CardDetailScreen(cardId: state.pathParameters['cardId']!)),
       for (final r in [
-        AppRoute.cardDetail,
         AppRoute.profileEdit,
         AppRoute.history,
         AppRoute.historyDetail,
@@ -132,7 +136,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             GoRoute(path: AppRoute.home.path, name: AppRoute.home.name,
                 builder: (_, _) => const HomeScreen()),
           ]),
-          StatefulShellBranch(routes: [_placeholderRoute(AppRoute.cards)]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: AppRoute.cards.path, name: AppRoute.cards.name,
+                builder: (_, _) => const AlbumScreen()),
+          ]),
           StatefulShellBranch(routes: [_placeholderRoute(AppRoute.leaderboard)]),
           StatefulShellBranch(
             initialLocation: AppRoute.profile.demo, // /profile/me

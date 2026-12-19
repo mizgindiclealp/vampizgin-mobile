@@ -11,6 +11,7 @@ import '../../providers/game_providers.dart';
 import '../../repositories/narrator_repository.dart';
 import '../../widgets/common/avatar_circle.dart';
 import '../../widgets/state_views/loading_view.dart';
+import 'widgets/newspaper.dart';
 import 'widgets/phase_countdown.dart';
 
 /// S13 – Anlatıcı Paneli – docs/modules/game-engine.md §4, docs/05 §5
@@ -185,6 +186,9 @@ class _NarratorScreenState extends ConsumerState<NarratorScreen> {
           ),
           const SizedBox(height: 8),
 
+          // ── Mizgin Gazetesi: anlatıcı köye yüksek sesle okur ──
+          ..._todayNews(s),
+
           // ── Oyuncular ve gerçek rolleri ──
           for (final p in s.players)
             ListTile(
@@ -304,6 +308,28 @@ class _NarratorScreenState extends ConsumerState<NarratorScreen> {
       case GamePhase.mvpVoting || GamePhase.finished:
         return const [];
     }
+  }
+
+  /// Bugünün haberleri: sabah gazetesi, okur ihbarı, Avcı atışı, oylama sonucu, oyun sonu.
+  List<Widget> _todayNews(GameSnapshot s) {
+    final today = s.events.where((e) => e.dayNumber == s.game.dayNumber).toList();
+    final paper = today.where((e) => e.type == GameEventType.mizgin).lastOrNull;
+    final notes = today.where((e) => const {
+          GameEventType.heraldNote,
+          GameEventType.hunterShot,
+          GameEventType.voteResult,
+          GameEventType.gameOver,
+        }.contains(e.type));
+    if (paper == null && notes.isEmpty) return const [];
+    return [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Text('📢 Köye oku', style: Theme.of(context).textTheme.titleSmall),
+      ),
+      if (paper != null) Newspaper(day: s.game.dayNumber, text: paper.text),
+      for (final n in notes) Padding(padding: const EdgeInsets.only(top: 8), child: NoteBox(text: n.text)),
+      const SizedBox(height: 16),
+    ];
   }
 
   static String _kindIcon(NightActionType t) => switch (t) {

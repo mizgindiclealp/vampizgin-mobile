@@ -32,6 +32,12 @@ Vampizgin'i klasik Vampir Köylü'den ayıran modül: oyun sonu sonuçları, MVP
 4. Oyuncular `game_over` olayını görünce S15'e geçer; kendi ödüllerini `data.rewards[myUid]`'den okur.
 5. Oda `open`, üyeler `isReady=false`.
 
+### 4.0 Uygulama notları (P-012)
+- Dağıtım: `NarratorRepository.distributeRewards` – (1) oyunu `finished` yap, (2) kart/set/başarım kataloğunu oku, (3) olaylardan özet çıkar (`lib/services/reward_summary.dart`) ve motorla hesapla, (4) tek batch: kartlar, `user_stats`, başarımlar, bildirim, ödül özeti olayı (`game_over.data.rewards`), oda yeniden açılır.
+- Oyuncular kendi ödüllerini `game_over` olayındaki `rewards[uid]` alanından okur (S14, S15).
+- Botlara kart/istatistik yazılmaz.
+- Kart görseli yoksa nadirlik renginde emojili tasarım gösterilir (`lib/widgets/cards/game_card_view.dart`); `assets/cards/<id>.png` eklendiğinde otomatik kullanılır.
+
 ### 4.1 RewardCalculator (saf Dart)
 ```dart
 class GameSummary { winnerTeam; players: List<PlayerSummary>; mvpIds; }

@@ -59,6 +59,12 @@ abstract interface class GameRepository {
   /// FR-REWARD-02
   Future<void> submitMvpVote(String gameId, MvpVote vote);
 
+  /// Anlatıcı: tüm MVP oyları
+  Stream<List<MvpVote>> watchMvpVotes(String gameId);
+
+  /// Oyuncunun kendi MVP oyu
+  Stream<MvpVote?> watchMyMvpVote(String gameId, String uid);
+
   /// FR-GAME-10
   Future<void> sendMessage(String gameId, ChatMessage message);
 
@@ -230,14 +236,28 @@ class FirestoreGameRepository implements GameRepository {
       guard(() => fs.votes(gameId).doc('${vote.dayNumber}_${vote.voterId}').set(vote.toMap()));
 
   @override
-  Future<void> submitMvpVote(String gameId, MvpVote vote) => throw UnimplementedError('FR-REWARD-02');
+  Future<void> submitMvpVote(String gameId, MvpVote vote) =>
+      guard(() => fs.mvpVotes(gameId).doc(vote.voterId).set(vote.toMap()));
+
+  @override
+  Stream<List<MvpVote>> watchMvpVotes(String gameId) =>
+      fs.mvpVotes(gameId).snapshots().map((q) => q.docs.map(MvpVote.fromDoc).toList());
+
+  @override
+  Stream<MvpVote?> watchMyMvpVote(String gameId, String uid) => fs
+      .mvpVotes(gameId)
+      .doc(uid)
+      .snapshots()
+      .map((d) => d.exists ? MvpVote.fromDoc(d) : null)
+      .handleError((_) {});
 
   @override
   Future<void> sendMessage(String gameId, ChatMessage message) =>
       guard(() => fs.chatMessages(gameId).add(message.toMap()));
 
   @override
-  Future<void> distributeRewards(String gameId) => throw UnimplementedError('FR-REWARD-04');
+  Future<void> distributeRewards(String gameId) =>
+      throw UnsupportedError('Ödüller anlatıcı tarafından NarratorRepository.distributeRewards ile dağıtılır.');
 }
 
 final gameRepositoryProvider = Provider<GameRepository>(
